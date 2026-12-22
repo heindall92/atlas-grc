@@ -66,7 +66,7 @@ U({id: 'u26', n: 26, t: 'Cuando algo falla', icon: 'triangle-alert', mins: 10, c
     {ul: [['i:scan-search', 'Auditorías internas y externas.'], ['i:chart-column', 'Seguimiento y medición: un control que no se ejecuta.'], ['i:swords', 'Incidentes que revelan que algo no se cumplía.'], ['i:users', 'Quejas de clientes o partes interesadas.'], ['i:crown', 'La revisión por la dirección.']]}],
    exam: 'Recuerda que también las **quejas** pueden originar no conformidades.',
    refs: [['uceval', 11]]},
-  {check: true, k: 'tf', q: 'Una queja de un cliente puede dar lugar a una no conformidad.', a: true, ref: ['uceval', 11]},
+  {check: true, k: 'tf', q: 'Las quejas de los clientes nunca dan lugar a una no conformidad.', a: false, ref: ['uceval', 11]},
   {k: '10.2 a)', t: 'Primero, reaccionar', body: [
     'Cuando aparece una NC, la organización debe reaccionar y, según proceda:',
     {ul: [['1', '<b>Controlarla y corregirla</b>: que deje de causar daño ya.'], ['2', '<b>Hacer frente a las consecuencias</b>: lo que ya ha provocado.']]}],
@@ -87,7 +87,7 @@ U({id: 'u26', n: 26, t: 'Cuando algo falla', icon: 'triangle-alert', mins: 10, c
  ],
  labs: [
   {id: 'u26l1', t: 'Reaccionar', items: [
-    {k: 'choice', q: 'Una no conformidad es…', opts: ['El incumplimiento de un requisito', 'Cualquier incidente', 'Una sugerencia de mejora'], a: 0, ref: ['uceval', 11]},
+    {k: 'choice', q: 'Una no conformidad es…', opts: ['El incumplimiento de un requisito', 'Cualquier incidente que afecte a un cliente', 'Una sugerencia de mejora'], a: 0, ref: ['uceval', 11]},
     {k: 'order', q: 'Ordena la reacción ante una NC.', items: ['Detectar la no conformidad', 'Controlarla y corregirla', 'Hacer frente a las consecuencias', 'Analizar la causa'], ref: ['une', 17]},
     {k: 'classify', q: '¿Es una no conformidad?', buckets: [{t: 'Sí', c: '#ff3b30'}, {t: 'No', c: '#8e8e93'}], items: [['No se revisan los accesos como dice NOR-01', 0], ['El acta de la revisión por la dirección no existe', 0], ['Sería útil una guía de phishing para clínicas', 1], ['Un procedimiento cumple, pero se podría simplificar', 1]], ref: ['uceval', 11]},
     {k: 'tf', q: 'Corregir el efecto de una NC basta para cerrarla.', a: false, why: 'Además hay que evaluar la causa y, si procede, tomar una acción correctiva.', ref: ['une', 17]}
@@ -99,7 +99,7 @@ U({id: 'u26', n: 26, t: 'Cuando algo falla', icon: 'triangle-alert', mins: 10, c
   {k: 'choice', q: 'Restaurar hoy la copia que no se probó es una…', opts: ['Corrección', 'Acción correctiva', 'Mejora continua'], a: 0, ref: ['uceval', 11]},
   {k: 'tf', q: 'La ISO 27001:2022 tiene un apartado propio de acciones preventivas.', a: false, why: 'Prevenir se hace con la gestión de riesgos y revisando si pueden aparecer NC similares.', ref: ['une', 17]},
   {k: 'choice', q: '¿Cuál NO es una fuente habitual de no conformidades?', opts: ['El horóscopo del mes', 'Una auditoría interna', 'Una queja de un cliente'], a: 0, ref: ['uceval', 11]},
-  {k: 'choice', q: 'Una NC puede incumplir un requisito…', opts: ['De la norma, de la organización, legal o contractual', 'Solo de la norma', 'Solo legal'], a: 0, ref: ['uceval', 11]}
+  {k: 'choice', q: 'Una NC puede incumplir un requisito…', opts: ['De la norma, de la organización, legal o contractual', 'Solo de la norma', 'Solo legal, porque lo demás son recomendaciones internas'], a: 0, ref: ['uceval', 11]}
  ]
 });
 
@@ -131,18 +131,18 @@ U({id: 'u27', n: 27, t: 'La causa raíz', icon: 'search', mins: 11, clauses: ['1
  labs: [
   {id: 'u27l1', t: 'Buscar la causa', items: [
     {k: 'order', q: 'Ordena lo que pide 10.2 b).', items: ['Revisar y analizar la NC', 'Determinar sus causas', 'Ver si hay o puede haber NC similares'], ref: ['une', 17]},
-    {k: 'choice', scenario: 'Un portátil sin cifrar se pierde. El técnico lo cifró mal porque la guía tenía un paso equivocado.', q: '¿Cuál es la causa raíz?', opts: ['La guía de cifrado tenía un error', 'Se perdió un portátil', 'El usuario es despistado'], a: 0},
+    {k: 'choice', scenario: 'Un portátil sin cifrar se pierde. El técnico lo cifró mal porque la guía tenía un paso equivocado.', q: '¿Cuál es la causa raíz?', opts: ['La guía de cifrado tenía un error', 'Se perdió un portátil', 'El usuario es despistado y suele perder sus cosas'], a: 0},
     {k: 'match', q: 'Une cada herramienta con su idea.', pairs: [['5 porqués', 'Preguntar por qué hasta llegar a la causa'], ['Espina de pescado', 'Agrupar causas por familias'], ['Revisar NC similares', 'Buscar el mismo fallo en otras partes']], ref: ['une', 17]},
     {k: 'tf', q: 'Si la causa raíz es «error humano», ya no hay nada más que analizar.', a: false, why: 'Casi siempre hay algo detrás: falta de formación, de suplente, de automatización o un procedimiento confuso.'}
   ]}
  ],
  boss: [
-  {k: 'choice', q: '10.2 pide evaluar la necesidad de acciones para…', opts: ['Eliminar las causas de la NC', 'Ocultar la NC al auditor', 'Cambiar de auditor'], a: 0, ref: ['une', 17]},
+  {k: 'choice', q: '10.2 pide evaluar la necesidad de acciones para…', opts: ['Eliminar las causas de la NC', 'Ocultar la NC al auditor', 'Cambiar de auditor antes de la siguiente revisión'], a: 0, ref: ['une', 17]},
   {k: 'tf', q: 'Determinar las causas de la no conformidad forma parte de 10.2.', a: true, ref: ['une', 17]},
   {k: 'choice', q: 'El diagrama de Ishikawa también se llama…', opts: ['Espina de pescado', 'Matriz de riesgos', 'Diagrama de Gantt'], a: 0},
-  {k: 'choice', q: 'Buscar si el mismo fallo se da en otros procesos responde a…', opts: ['Ver si existen o podrían ocurrir NC similares', 'La mejora continua de 10.1', 'La revisión por la dirección'], a: 0, ref: ['une', 17]},
+  {k: 'choice', q: 'Buscar si el mismo fallo se da en otros procesos responde a…', opts: ['Ver si existen o podrían ocurrir NC similares', 'La mejora continua de 10.1, que es voluntaria para la empresa', 'La revisión por la dirección'], a: 0, ref: ['une', 17]},
   {k: 'tf', q: 'Los 5 porqués consisten en preguntar «¿por qué?» varias veces hasta llegar a la causa.', a: true},
-  {k: 'choice', q: 'La causa raíz de la NC de copias de Albatrel era…', opts: ['La tarea no tenía responsable, suplente ni aviso', 'Falta de disco', 'Un ataque de ransomware'], a: 0}
+  {k: 'choice', q: 'La causa raíz de la NC de copias de Albatrel era…', opts: ['La tarea no tenía responsable, suplente ni aviso', 'Falta de disco', 'Un ataque de ransomware que borró el servidor de copias'], a: 0}
  ]
 });
 
@@ -168,7 +168,7 @@ U({id: 'u28', n: 28, t: 'Cerrar el círculo', icon: 'refresh-cw', mins: 11, clau
     'En la práctica, un **registro de no conformidades** con una ficha por NC.'],
    exam: 'Es información documentada obligatoria: el auditor pedirá ver el registro de NC y acciones correctivas.',
    refs: [['une', 17]]},
-  {check: true, k: 'choice', q: '¿Qué información documentada pide 10.2?', opts: ['La naturaleza de la NC, las acciones y sus resultados', 'Solo el nombre del auditor', 'Nada, basta con hablarlo'], a: 0, ref: ['une', 17]},
+  {check: true, k: 'choice', q: '¿Qué información documentada pide 10.2?', opts: ['La naturaleza de la NC, las acciones y sus resultados', 'Solo el nombre del auditor', 'Nada: basta con hablarlo en la siguiente reunión del equipo'], a: 0, ref: ['une', 17]},
   {k: 'Tu caso', t: 'La ficha NC-2026-03 de Albatrel', body: [
     {table: {head: ['Campo', 'Contenido'], rows: [
       ['Origen', 'Auditoría interna, mayo 2026'],
@@ -189,8 +189,8 @@ U({id: 'u28', n: 28, t: 'Cerrar el círculo', icon: 'refresh-cw', mins: 11, clau
   {id: 'u28l1', t: 'Cerrar la NC', items: [
     {k: 'order', q: 'Ordena el proceso de 10.2 en seis pasos.', items: ['Reaccionar y contener', 'Evaluar la causa raíz', 'Implantar las acciones', 'Revisar su eficacia', 'Actualizar riesgos y SGSI', 'Conservar la información documentada'], ref: ['cl810', 7]},
     {k: 'match', q: 'Une cada campo de la ficha NC-2026-03 con su contenido.', pairs: [['Corrección', 'Prueba de restauración el mismo día'], ['Causa raíz', 'Tarea sin responsable ni suplente'], ['Acción correctiva', 'Responsable, suplente y aviso automático'], ['Eficacia', '3 pruebas seguidas a tiempo']]},
-    {k: 'choice', scenario: 'Albatrel cierra una NC el mismo día en que implanta la acción correctiva.', q: '¿Qué le falta?', opts: ['Revisar la eficacia con el tiempo', 'Comprar un software nuevo', 'Avisar a la prensa'], a: 0, ref: ['une', 17]},
-    {k: 'tf', q: 'Las acciones correctivas deben ser adecuadas a los efectos de la no conformidad.', a: true, ref: ['une', 17]}
+    {k: 'choice', scenario: 'Albatrel cierra una NC el mismo día en que implanta la acción correctiva.', q: '¿Qué le falta?', opts: ['Revisar la eficacia con el tiempo', 'Comprar un software nuevo', 'Avisar a la prensa de que ya está resuelto'], a: 0, ref: ['une', 17]},
+    {k: 'tf', q: 'Las acciones correctivas deben ser igual de exigentes sea cual sea el efecto de la no conformidad.', a: false, ref: ['une', 17]}
   ]},
   {id: 'u28l2', t: 'Repaso del bloque', items: [
     {k: 'classify', q: '¿10.1 o 10.2 (versión 2022)?', buckets: [{t: '10.1 Mejora continua', c: '#34c759'}, {t: '10.2 NC y acción correctiva', c: '#ff9f0a'}], items: [['Mejorar idoneidad, adecuación y eficacia', 0], ['Determinar la causa de la NC', 1], ['Revisar la eficacia de las acciones', 1], ['Mejorar aunque no haya fallos', 0]], ref: ['une', 17]},
@@ -201,8 +201,8 @@ U({id: 'u28', n: 28, t: 'Cerrar el círculo', icon: 'refresh-cw', mins: 11, clau
  boss: [
   {k: 'choice', q: '¿Qué hay que hacer después de implantar una acción correctiva?', opts: ['Revisar su eficacia', 'Nada más', 'Borrar el registro'], a: 0, ref: ['une', 17]},
   {k: 'tf', q: 'Si hace falta, 10.2 pide hacer cambios en el SGSI.', a: true, ref: ['une', 17]},
-  {k: 'choice', q: 'El registro de no conformidades guarda…', opts: ['La NC, las acciones tomadas y sus resultados', 'Solo las NC mayores', 'Las contraseñas de los auditores'], a: 0, ref: ['une', 17]},
-  {k: 'choice', q: 'Cerrar una NC el mismo día que se abre suele indicar que…', opts: ['Aún no se ha podido comprobar la eficacia', 'Se ha hecho todo perfecto', 'La NC era una observación'], a: 0, ref: ['une', 17]},
+  {k: 'choice', q: 'El registro de no conformidades guarda…', opts: ['La NC, las acciones tomadas y sus resultados', 'Solo las NC mayores', 'Los datos personales y las contraseñas de los auditores'], a: 0, ref: ['une', 17]},
+  {k: 'choice', q: 'Cerrar una NC el mismo día que se abre suele indicar que…', opts: ['Aún no se ha podido comprobar la eficacia', 'Se ha hecho todo tan bien que no hace falta comprobar nada', 'La NC era una observación'], a: 0, ref: ['une', 17]},
   {k: 'tf', q: 'La mejora continua se demuestra con ciclos PDCA sucesivos.', a: true, ref: ['cl810', 7]},
   {k: 'choice', q: 'Tras la fase Actuar, el PDCA…', opts: ['Vuelve a Planificar', 'Termina para siempre', 'Pasa a la certificación y se detiene'], a: 0, ref: ['cl810', 7]}
  ]

@@ -1,4 +1,5 @@
-/* Atlas GRC · intro de marca en cada carga: ordenador con sonido, móvil en silencio. */
+/* Atlas GRC · intro de marca, una vez por sesión: ordenador con sonido, móvil en silencio.
+   Se puede quitar en Perfil y ajustes. */
 (function () {
   const root = document.getElementById('film');
   const video = document.getElementById('film-v');
@@ -47,8 +48,11 @@
     }).catch(resumeMuted);
   }
 
-  // Sin intro con movimiento reducido ni en el modo de capturas del README (?captura)
-  if (reduced || /[?&]captura/.test(location.search)) {
+  // Sin intro si ya se vio en esta sesión (recargar o cambiar de idioma no la repite), si está quitada en los ajustes,
+  // con movimiento reducido o en el modo de capturas (?captura)
+  let seen = false;
+  try { seen = !!sessionStorage.getItem('atlas-intro'); sessionStorage.setItem('atlas-intro', '1'); } catch (e) { /* modo privado */ }
+  if (seen || !PINTA.intro || reduced || /[?&]captura/.test(location.search)) {
     root.remove();
     return;
   }

@@ -23,7 +23,7 @@ I18N.add({"Hacer":"Do",
 "Mantiene y mejora el SGSI":"Maintain and improve the ISMS",
 "Implanta y ejecuta el SGSI":"Implement and run the ISMS",
 "Hace el seguimiento y la revisión":"Monitor and review",
-"Pregunta del test final de UC01.":"Question from the UC01 final test.",
+
 "Coloca cada cláusula en su fase del PDCA.":"Place each clause in its PDCA phase.",
 "4 Contexto":"4 Context",
 "5 Liderazgo":"5 Leadership",

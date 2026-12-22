@@ -4,7 +4,9 @@
 (function () {
   const {h, icon, rich} = UI;
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const KEEP_ORDER = /todas las anteriores|ninguna de las anteriores|^[a-d](,| y) /i;
+  /* «Todas las anteriores» o «a y b» obligan a no barajar (también en inglés) */
+  const KEEP_ORDER = /tod[oa]s? l[oa]s? anterior|ningun[oa] de l[oa]s anterior|ambas|(all|none|both) of the above|^[a-d](,| y| and) /i;
+  const optOrder = (item) => { const o = item.opts.map((_, i) => i); return item.opts.some(x => KEEP_ORDER.test(x)) ? o : shuffle(o); };
   const KIND = {
     choice: ['list-checks', 'Elige la respuesta'], tf: ['scale', 'Verdadero o falso'], match: ['puzzle', 'Empareja'],
     order: ['list-ordered', 'Ordena'], classify: ['layout-grid', 'Clasifica']
@@ -20,8 +22,7 @@
   }
 
   function choice(item, ctx) {
-    const keep = item.k === 'tf' || item.opts.some(o => KEEP_ORDER.test(o));
-    const opts = item.k === 'tf' ? [['Verdadero', true], ['Falso', false]] : (keep ? item.opts.map((o, i) => [o, i]) : shuffle(item.opts.map((o, i) => [o, i])));
+    const opts = item.k === 'tf' ? [['Verdadero', true], ['Falso', false]] : (optOrder(item).map(i => [item.opts[i], i]));
     let sel = null, done = false;
     const api = {onChange: () => {}};
     const btns = opts.map(([txt, val], i) => {
@@ -174,5 +175,5 @@
     if (item.k === 'classify') return classify(item);
     return choice(item, ctx);
   }
-  window.Ex = {render, shuffle};
+  window.Ex = {render, shuffle, optOrder};
 })();

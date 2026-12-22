@@ -55,10 +55,10 @@ U({id: 'u9', n: 9, t: 'Pensar en riesgos', icon: 'scale', mins: 10, clauses: ['6
   {id: 'u9l1', t: 'Riesgos y oportunidades', items: [
     {k: 'order', q: 'Ordena lo que hace 6.1.1.', items: ['Considerar el contexto (4.1) y las partes interesadas (4.2)', 'Determinar riesgos y oportunidades', 'Planificar las acciones', 'Evaluar la eficacia de las acciones'], ref: ['une', 9]},
     {k: 'classify', q: '¿Riesgo u oportunidad para Albatrel?', buckets: [{t: 'Riesgo', c: '#ff3b30'}, {t: 'Oportunidad', c: '#34c759'}], items: [['Ransomware en la sede electrónica', 0], ['Fuga de historias clínicas', 0], ['Fallo del hosting en la nube', 0], ['Ganar contratos privados con la ISO 27001', 1], ['Reutilizar la política para ENS e ISO a la vez', 1]], ref: ['une', 9]},
-    {k: 'choice', q: 'El enfoque basado en riesgos de la ISO 27001 sirve sobre todo para…', opts: ['Prevenir o reducir los efectos de futuros incidentes de seguridad', 'Elegir proveedores más baratos', 'No tener que documentar'], a: 0, why: '6.1.1 b): prevenir o reducir efectos no deseados.', ref: ['une', 9]}
+    {k: 'choice', q: 'El enfoque basado en riesgos de la ISO 27001 sirve sobre todo para…', opts: ['Prevenir o reducir los efectos de futuros incidentes de seguridad', 'Elegir proveedores más baratos', 'Evitar tener que documentar los procesos y las decisiones de seguridad'], a: 0, why: '6.1.1 b): prevenir o reducir efectos no deseados.', ref: ['une', 9]}
   ]},
   {id: 'u9l2', t: 'Criterios', items: [
-    {k: 'match', q: 'Une cada pieza con lo que es.', pairs: [['Criterio de aceptación', 'Nivel a partir del cual un riesgo se puede asumir'], ['Criterio de evaluación', 'Escalas de impacto y probabilidad'], ['Resultados comparables', 'Repetir la evaluación da resultados coherentes']], ref: ['une', 9]},
+    {k: 'match', q: 'Une cada pieza con lo que es.', pairs: [['Criterio de aceptación', 'Nivel a partir del cual un riesgo se puede asumir'], ['Criterio de evaluación', 'Escalas de impacto y probabilidad'], ['Resultados comparables', 'Repetir la evaluación da resultados coherentes']], why: 'El criterio de aceptación dice hasta dónde se asume un riesgo; el de evaluación, con qué escalas se mide. Con ambos fijados, repetir la evaluación da resultados comparables.', ref: ['une', 9]},
     {k: 'tf', q: 'Según MAGERIT, si haces bien el análisis puedes llegar a riesgo cero.', a: false, why: 'La seguridad absoluta no existe: siempre se acepta algún riesgo conocido.', ref: ['mag', 10]},
     {k: 'choice', q: '¿Quién debe aprobar los criterios de aceptación del riesgo?', opts: ['La dirección', 'Un administrador de sistemas', 'El proveedor de nube'], a: 0, ref: ['mag', 10]},
     {k: 'choice', q: 'Albatrel no tiene definido cómo identifica y valora los riesgos de perder confidencialidad, integridad y disponibilidad. ¿Qué apartado incumple?', opts: ['6.1.2', '6.2', '7.4', '8.1'], a: 0, why: '6.1.2 exige definir y aplicar un proceso de evaluación de riesgos.', ref: ['une', 9]}
@@ -67,11 +67,11 @@ U({id: 'u9', n: 9, t: 'Pensar en riesgos', icon: 'scale', mins: 10, clauses: ['6
  boss: [
   {k: 'choice', q: '¿Qué apartado trata la evaluación de los riesgos?', opts: ['6.1.2', '6.1.3', '6.2'], a: 0, ref: ['une', 9]},
   {k: 'tf', q: 'Al planificar el SGSI se tienen en cuenta 4.1 y 4.2.', a: true, ref: ['une', 9]},
-  {k: 'choice', q: 'Los criterios que exige 6.1.2 a) son…', opts: ['De aceptación y para hacer las evaluaciones', 'De contratación y de compras', 'Solo económicos'], a: 0, ref: ['une', 9]},
+  {k: 'choice', q: 'Los criterios que exige 6.1.2 a) son…', opts: ['De aceptación y para hacer las evaluaciones', 'De contratación y de compras', 'Solo económicos: cuánto cuesta cada medida de seguridad'], a: 0, ref: ['une', 9]},
   {k: 'tf', q: 'Las evaluaciones sucesivas deben dar resultados consistentes, válidos y comparables.', a: true, ref: ['une', 9]},
   {k: 'choice', q: 'En la escala cualitativa de MAGERIT, «MA» significa…', opts: ['Muy alto', 'Medio-alto', 'Mínimo aceptable'], a: 0, ref: ['maglab', 0]},
-  {k: 'tf', q: 'Aceptar un riesgo es una decisión de la dirección, no solo técnica.', a: true, ref: ['mag', 10]},
-  {k: 'choice', q: 'Una oportunidad en 6.1.1 sería…', opts: ['Usar la certificación para ganar clientes', 'Un ataque de phishing', 'Un corte de luz'], a: 0, ref: ['une', 9]}
+  {k: 'tf', q: 'Aceptar un riesgo es una decisión puramente técnica.', a: false, ref: ['mag', 10]},
+  {k: 'choice', q: 'Una oportunidad en 6.1.1 sería…', opts: ['Usar la certificación para ganar clientes', 'Un ataque de phishing', 'Un corte de luz que obliga a usar el generador'], a: 0, ref: ['une', 9]}
  ]
 });
 
@@ -122,12 +122,12 @@ U({id: 'u10', n: 10, t: 'Evaluar riesgos con MAGERIT', icon: 'scan-search', mins
   {id: 'u10l1', t: 'Activos y amenazas', items: [
     {k: 'classify', q: 'Clasifica cada amenaza por su origen.', buckets: [{t: '[N] Natural', c: '#30b0c7'}, {t: '[I] Industrial', c: '#ff9f0a'}, {t: '[E] Error', c: '#8e8e93'}, {t: '[A] Ataque', c: '#ff3b30'}], items: [['Inundación del CPD', 0], ['Corte de suministro eléctrico', 1], ['Avería de la climatización', 1], ['Borrado accidental de una tabla', 2], ['Configuración errónea del cortafuegos', 2], ['Ransomware', 3], ['Phishing a un administrador', 3]], ref: ['mag2', 25]},
     {k: 'choice', q: 'Según MAGERIT, los dos activos esenciales de un sistema son…', opts: ['La información y los servicios', 'El hardware y el software', 'Las personas y las instalaciones'], a: 0, ref: ['mag', 22]},
-    {k: 'tf', q: 'Si falla un activo inferior (como un servidor), el daño se propaga hacia los superiores que dependen de él.', a: true, ref: ['mag', 23]}
+    {k: 'tf', q: 'Si falla un activo inferior (como un servidor), los superiores que dependen de él no se ven afectados.', a: false, ref: ['mag', 23]}
   ]},
   {id: 'u10l2', t: 'Del inherente al residual', items: [
     {k: 'match', q: 'Une cada concepto con su definición.', pairs: [['Impacto', 'Daño sobre el activo si la amenaza ocurre'], ['Riesgo', 'Impacto ponderado por la probabilidad'], ['Riesgo inherente', 'El teórico, sin salvaguardas'], ['Riesgo residual', 'El que queda con las salvaguardas']], ref: ['mag', 22]},
     {k: 'order', q: 'Ordena la madurez de una salvaguarda (de menos a más).', items: ['Inexistente', 'Inicial / ad hoc', 'Reproducible pero intuitivo', 'Proceso definido', 'Gestionado y medible', 'Optimizado'], ref: ['maglab', 0]},
-    {k: 'choice', scenario: 'Riesgo con probabilidad ALTA e impacto MUY ALTO. Tras implantar identidades y MFA, baja a BAJO, por debajo del umbral.', q: '¿Qué se hace con ese riesgo residual?', opts: ['Se acepta y se documenta', 'Se ignora', 'Se excluye del análisis'], a: 0, why: 'Si el residual queda por debajo del umbral, la dirección lo acepta y queda documentado.', ref: ['s3', 5]},
+    {k: 'choice', scenario: 'Riesgo con probabilidad ALTA e impacto MUY ALTO. Tras implantar identidades y MFA, baja a BAJO, por debajo del umbral.', q: '¿Qué se hace con ese riesgo residual?', opts: ['Se acepta y se documenta', 'Se ignora, porque ya está por debajo del umbral', 'Se excluye del análisis'], a: 0, why: 'Si el residual queda por debajo del umbral, la dirección lo acepta y queda documentado.', ref: ['s3', 5]},
     {k: 'order', q: 'Ordena lo que pide 6.1.2 c) a e).', items: ['Identificar los riesgos y sus dueños', 'Analizar consecuencias y probabilidad', 'Evaluar y priorizar frente a los criterios'], ref: ['une', 9]}
   ]}
  ],
@@ -135,7 +135,7 @@ U({id: 'u10', n: 10, t: 'Evaluar riesgos con MAGERIT', icon: 'scan-search', mins
   {k: 'choice', q: '¿Qué metodología de análisis de riesgos publica el Gobierno de España?', opts: ['MAGERIT v3', 'COBIT', 'ITIL'], a: 0, ref: ['mag', 22]},
   {k: 'tf', q: 'La ISO 27001 obliga a usar MAGERIT.', a: false, why: 'La norma no impone método; MAGERIT es la referencia en España.', ref: ['une', 9]},
   {k: 'choice', q: 'El riesgo calculado como si no hubiera salvaguardas es el…', opts: ['Inherente o potencial', 'Residual', 'Aceptado'], a: 0, ref: ['mag', 22]},
-  {k: 'choice', q: 'Un administrador borra por error una tabla. En MAGERIT es una amenaza de tipo…', opts: ['[E] Errores y fallos no intencionados', '[A] Ataques intencionados', '[N] Desastres naturales'], a: 0, ref: ['mag2', 33]},
+  {k: 'choice', q: 'Un administrador borra por error una tabla. En MAGERIT es una amenaza de tipo…', opts: ['[E] Errores y fallos no intencionados', '[A] Ataques intencionados de personal interno', '[N] Desastres naturales'], a: 0, ref: ['mag2', 33]},
   {k: 'tf', q: '6.1.2 exige identificar a los dueños de los riesgos.', a: true, ref: ['une', 9]},
   {k: 'choice', q: 'Una salvaguarda «gestionada y medible» tiene un nivel de madurez…', opts: ['L4', 'L1', 'L0'], a: 0, ref: ['maglab', 0]},
   {k: 'choice', q: 'La herramienta del CCN para analizar riesgos con MAGERIT es…', opts: ['PILAR', 'LUCIA', 'CLARA'], a: 0, ref: ['s3', 11]},
@@ -186,18 +186,18 @@ U({id: 'u11', n: 11, t: 'Tratar riesgos y la Declaración de Aplicabilidad', ico
     {k: 'classify', q: '¿Lo exige la norma en la SoA (6.1.3 d)?', buckets: [{t: 'Sí lo exige', c: '#5e5ce6'}, {t: 'No lo exige', c: '#8e8e93'}], items: [['Los controles necesarios', 0], ['La justificación de las inclusiones', 0], ['Si están implementados o no', 0], ['La justificación de las exclusiones', 0], ['El precio de cada control', 1], ['El nombre del auditor', 1]], ref: ['une', 10]},
     {k: 'order', q: 'Ordena el recorrido del riesgo a la SoA.', items: ['Identificar el riesgo', 'Elegir la estrategia de tratamiento', 'Seleccionar los controles', 'Escribir la fila en la SoA', 'Calcular el riesgo residual'], ref: ['s3', 5]},
     {k: 'tf', q: 'Los controles del Anexo A son exhaustivos: no puede hacer falta ninguno más.', a: false, why: 'La nota 3 de 6.1.3 dice que pueden ser necesarios controles adicionales.', ref: ['une', 10]},
-    {k: 'choice', q: 'Una exclusión en la SoA debe justificarse…', opts: ['Con el mismo rigor que una inclusión', 'Solo si lo pide el auditor', 'Nunca'], a: 0, ref: ['s3', 4]}
+    {k: 'choice', q: 'Una exclusión en la SoA debe justificarse…', opts: ['Con el mismo rigor que una inclusión', 'Solo si el auditor la pide durante la certificación', 'Nunca'], a: 0, ref: ['s3', 4]}
   ]}
  ],
  boss: [
   {k: 'choice', q: '¿En qué apartado se elabora la Declaración de Aplicabilidad?', opts: ['6.1.3', '6.2', '9.3'], a: 0, ref: ['une', 10]},
-  {k: 'tf', q: 'Sin SoA no hay certificación ISO 27001.', a: true, ref: ['s3', 4]},
+  {k: 'tf', q: 'Una organización puede certificarse en ISO 27001 sin tener SoA.', a: false, ref: ['s3', 4]},
   {k: 'choice', q: 'Asumir un riesgo de forma documentada por la dirección es…', opts: ['Aceptar', 'Evitar', 'Transferir'], a: 0, ref: ['maglab', 0]},
   {k: 'tf', q: 'Los controles se pueden identificar de cualquier fuente y luego se comparan con el Anexo A.', a: true, ref: ['une', 10]},
-  {k: 'choice', q: 'La SoA debe indicar, para cada control necesario…', opts: ['Si está implementado o no', 'Quién lo inventó', 'Su coste'], a: 0, ref: ['une', 10]},
+  {k: 'choice', q: 'La SoA debe indicar, para cada control necesario…', opts: ['Si está implementado o no', 'Quién lo inventó', 'Su coste anual y el proveedor que lo vende'], a: 0, ref: ['une', 10]},
   {k: 'choice', q: 'Un ciberseguro es un ejemplo de…', opts: ['Transferir el riesgo', 'Evitar el riesgo', 'Riesgo inherente'], a: 0, ref: ['mag', 10]},
   {k: 'tf', q: 'La SoA es el vínculo entre el análisis de riesgos y los controles implementados.', a: true, ref: ['s3', 4]},
-  {k: 'choice', q: 'En la SoA de Albatrel, el control A.8.30 se excluye porque…', opts: ['Todo el código lo desarrolla su propio equipo', 'Es caro', 'No existe en la norma'], a: 0, ref: ['s3', 4]}
+  {k: 'choice', q: 'En la SoA de Albatrel, el control A.8.30 se excluye porque…', opts: ['Todo el código lo desarrolla su propio equipo', 'Es caro y el Comité prefirió gastar en otros controles', 'No existe en la norma'], a: 0, ref: ['s3', 4]}
  ]
 });
 
@@ -226,7 +226,7 @@ U({id: 'u12', n: 12, t: 'Plan de tratamiento, objetivos y cambios', icon: 'targe
     'No hay número mínimo: **5-8 objetivos bien elegidos** valen más que 20 vagos.'],
    plain: 'SMART: específico, medible, alcanzable, relevante y con fecha. «Mejorar la seguridad» no es un objetivo; «MFA en el 100 % de cuentas antes de junio», sí.',
    refs: [['s3', 12]]},
-  {check: true, k: 'choice', q: '¿Cuál es un objetivo SMART?', opts: ['Mejorar la seguridad', 'Tener MFA en el 100 % de cuentas VPN antes del 30 de junio', 'Ser más seguros que la competencia'], a: 1, ref: ['s3', 12]},
+  {check: true, k: 'choice', q: '¿Cuál es un objetivo SMART?', opts: ['Mejorar la seguridad', 'Tener MFA en el 100 % de cuentas VPN antes del 30 de junio', 'Ser la empresa más segura del sector y que los clientes lo noten'], a: 1, ref: ['s3', 12]},
   {k: 'KPI', t: 'Cómo se miden: KPI del SGSI', body: [
     {ul: [['MTTD', 'Tiempo medio de detección < 4 h.'], ['MTTR', 'Tiempo medio de respuesta < 24 h.'], ['Patch', 'Vulnerabilidades críticas parcheadas en 7 días > 95 %.'], ['MFA', 'Cuentas con MFA = 100 %.'], ['NC', 'No conformidades cerradas en plazo > 90 %.']]},
     'Se usan en la cláusula 9.1 (que verás en el bloque 5).'],
@@ -241,7 +241,7 @@ U({id: 'u12', n: 12, t: 'Plan de tratamiento, objetivos y cambios', icon: 'targe
   {id: 'u12l1', t: 'El plan de tratamiento', items: [
     {k: 'classify', q: '¿Va en la SoA o en el PTR?', buckets: [{t: 'SoA', c: '#5e5ce6'}, {t: 'PTR', c: '#ff9f0a'}], items: [['Si el control es aplicable', 0], ['Justificación de una exclusión', 0], ['Responsable de la acción', 1], ['Fecha objetivo', 1], ['Presupuesto de la acción', 1]], ref: ['s3', 6]},
     {k: 'tf', q: 'Los dueños de los riesgos deben aprobar el plan de tratamiento y aceptar el riesgo residual.', a: true, ref: ['une', 11]},
-    {k: 'choice', q: 'El PTR se actualiza sobre todo en…', opts: ['Cada revisión por la dirección (9.3)', 'Solo al certificarse', 'Nunca, es fijo'], a: 0, ref: ['s3', 6]}
+    {k: 'choice', q: 'El PTR se actualiza sobre todo en…', opts: ['Cada revisión por la dirección (9.3)', 'Solo cuando la empresa se certifica por primera vez', 'Nunca, es fijo'], a: 0, ref: ['s3', 6]}
   ]},
   {id: 'u12l2', t: 'Objetivos y KPI', items: [
     {k: 'classify', q: '¿Es un objetivo medible?', buckets: [{t: 'Medible', c: '#34c759'}, {t: 'Vago', c: '#ff3b30'}], items: [['95 % de plantilla formada antes de marzo', 0], ['Clic en phishing simulado < 5 %', 0], ['Disponibilidad mensual ≥ 99,5 %', 0], ['Concienciar mejor al personal', 1], ['Reforzar la ciberseguridad', 1]], ref: ['pol', 1]},
@@ -251,13 +251,13 @@ U({id: 'u12', n: 12, t: 'Plan de tratamiento, objetivos y cambios', icon: 'targe
   ]}
  ],
  boss: [
-  {k: 'choice', q: 'La SoA dice qué controles; el PTR dice…', opts: ['Cómo, cuándo, quién y cuánto', 'Por qué existen las normas', 'Quién audita'], a: 0, ref: ['s3', 6]},
+  {k: 'choice', q: 'La SoA dice qué controles; el PTR dice…', opts: ['Cómo, cuándo, quién y cuánto', 'Por qué existen las normas y quién las publica', 'Quién audita'], a: 0, ref: ['s3', 6]},
   {k: 'tf', q: 'Los objetivos de seguridad deben ser coherentes con la política.', a: true, ref: ['une', 11]},
   {k: 'choice', q: '¿Qué apartado trata los objetivos de seguridad?', opts: ['6.2', '6.1.2', '5.3'], a: 0, ref: ['une', 11]},
   {k: 'choice', q: 'MTTD significa…', opts: ['Tiempo medio de detección', 'Tiempo máximo de descarga', 'Método de tratamiento'], a: 0, ref: ['s3', 13]},
   {k: 'tf', q: 'La norma exige un mínimo de 20 objetivos.', a: false, why: 'No hay mínimo; 5-8 bien elegidos es lo recomendable.', ref: ['s3', 12]},
-  {k: 'choice', q: '¿Quién aprueba el plan de tratamiento según 6.1.3?', opts: ['Los dueños de los riesgos', 'El proveedor', 'Cualquier empleado'], a: 0, ref: ['une', 11]},
-  {k: 'tf', q: 'El PTR es un documento vivo.', a: true, ref: ['s3', 6]},
+  {k: 'choice', q: '¿Quién aprueba el plan de tratamiento según 6.1.3?', opts: ['Los dueños de los riesgos', 'El proveedor que implanta las medidas', 'Cualquier empleado'], a: 0, ref: ['une', 11]},
+  {k: 'tf', q: 'El PTR se cierra cuando se aprueba y ya no se modifica.', a: false, ref: ['s3', 6]},
   {k: 'choice', q: 'La planificación de los cambios del SGSI está en…', opts: ['6.3', '10.2', '4.4'], a: 0, ref: ['une', 12]}
  ]
 });

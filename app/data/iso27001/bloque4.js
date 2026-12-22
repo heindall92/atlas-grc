@@ -35,7 +35,7 @@ U({id: 'u17', n: 17, t: 'Del plan a la acción', icon: 'play', mins: 10, clauses
     'Externalizar un servicio no externaliza la responsabilidad: hay que exigir, vigilar y revisar.'],
    case: 'El hosting de la app de clínicas y el correo en la nube son servicios externos. Albatrel los controla con cláusulas de contrato, informes del proveedor y revisión anual (R-05 en su registro de riesgos).',
    refs: [['une', 14]]},
-  {check: true, k: 'choice', q: 'El proveedor de hosting cambia de centro de datos sin avisar. Según 8.1, Albatrel debe…', opts: ['Revisar las consecuencias y mitigar los efectos adversos', 'Ignorarlo, es cosa del proveedor', 'Excluir el servicio del SGSI'], a: 0, ref: ['une', 14]},
+  {check: true, k: 'choice', q: 'El proveedor de hosting cambia de centro de datos sin avisar. Según 8.1, Albatrel debe…', opts: ['Revisar las consecuencias y mitigar los efectos adversos', 'Ignorarlo, es cosa del proveedor', 'Excluir el servicio del SGSI hasta que el proveedor termine el traslado'], a: 0, ref: ['une', 14]},
   {k: 'ENS', t: 'Su equivalente en el ENS', body: [
     'En el ENS, 8.1 se corresponde con las medidas de **planificación [op.pl]** y de **explotación [op.exp]** del marco operacional.'],
    refs: [['cl810', 5]]}
@@ -51,8 +51,8 @@ U({id: 'u17', n: 17, t: 'Del plan a la acción', icon: 'play', mins: 10, clauses
  boss: [
   {k: 'choice', q: 'La cláusula 8.1 trata de…', opts: ['Planificación y control operacional', 'Auditoría interna', 'Política'], a: 0, ref: ['une', 14]},
   {k: 'tf', q: 'Los cambios planificados deben controlarse.', a: true, ref: ['une', 14]},
-  {k: 'choice', q: 'Ante un cambio no previsto, la organización debe…', opts: ['Revisar sus consecuencias y mitigar si hace falta', 'Esperar a la auditoría', 'No hacer nada'], a: 0, ref: ['une', 14]},
-  {k: 'tf', q: 'Los servicios externos relevantes para el SGSI deben estar controlados.', a: true, ref: ['une', 14]},
+  {k: 'choice', q: 'Ante un cambio no previsto, la organización debe…', opts: ['Revisar sus consecuencias y mitigar si hace falta', 'Esperar a la auditoría interna para que decida qué hacer', 'No hacer nada'], a: 0, ref: ['une', 14]},
+  {k: 'tf', q: 'Lo que hace un proveedor externo queda fuera del control del SGSI.', a: false, ref: ['une', 14]},
   {k: 'choice', q: 'En la cláusula 8 se ejecuta lo que se planificó en la cláusula…', opts: ['6', '9', '10'], a: 0, ref: ['cl810', 5]},
   {k: 'choice', q: '¿Qué medidas del ENS se relacionan con 8.1?', opts: ['[op.pl] y [op.exp]', '[mp.per]', '[org.4]'], a: 0, ref: ['cl810', 5]}
  ]
@@ -85,14 +85,14 @@ U({id: 'u18', n: 18, t: 'Cambios y proveedores en el día a día', icon: 'link',
  ],
  labs: [
   {id: 'u18l1', t: 'Cambios', items: [
-    {k: 'choice', scenario: 'Un desarrollador de Albatrel pide, aprueba y sube a producción su propio cambio un viernes por la tarde.', q: '¿Qué controles se incumplen?', opts: ['8.32 gestión de cambios y 5.3 segregación de tareas', '7.7 puesto despejado', '6.1 investigación de antecedentes'], a: 0},
+    {k: 'choice', scenario: 'Un desarrollador de Albatrel pide, aprueba y sube a producción su propio cambio un viernes por la tarde.', q: '¿Qué controles se incumplen?', opts: ['8.32 gestión de cambios y 5.3 segregación de tareas', '7.7 puesto despejado', '6.1 investigación de antecedentes y 6.6 acuerdos de confidencialidad'], a: 0},
     {k: 'tf', q: 'Antes de implantar un cambio en producción conviene probarlo y tener un plan de vuelta atrás.', a: true},
     {k: 'classify', q: '¿Procedimiento de operación (5.37) o política (5.1)?', buckets: [{t: 'Procedimiento', c: '#34c759'}, {t: 'Política', c: '#5e5ce6'}], items: [['Pasos para restaurar una copia', 0], ['Cómo dar de alta a un usuario', 0], ['Compromiso de la Gerencia con la seguridad', 1], ['Principios de seguridad de la empresa', 1]]}
   ]},
   {id: 'u18l2', t: 'Proveedores', items: [
     {k: 'classify', q: '¿Qué debería incluir el contrato de hosting de Albatrel (5.20)?', buckets: [{t: 'Sí', c: '#5e5ce6'}, {t: 'No hace falta', c: '#8e8e93'}], items: [['Plazo para notificar brechas', 0], ['Derecho a pedir evidencias o auditar', 0], ['Borrado de datos al terminar', 0], ['El color del logotipo del proveedor', 1]]},
-    {k: 'tf', q: 'Los subproveedores de un proveedor TIC también importan (5.21).', a: true},
-    {k: 'choice', q: 'Contratar un ciberseguro transfiere…', opts: ['Parte del impacto económico, no la responsabilidad', 'Toda la responsabilidad', 'El cumplimiento del ENS'], a: 0}
+    {k: 'tf', q: 'Basta con evaluar al proveedor TIC directo: sus subproveedores no importan.', a: false},
+    {k: 'choice', q: 'Contratar un ciberseguro transfiere…', opts: ['Parte del impacto económico, no la responsabilidad', 'Toda la responsabilidad ante los clientes y ante la AEPD', 'El cumplimiento del ENS'], a: 0}
   ]}
  ],
  boss: [
@@ -139,10 +139,10 @@ U({id: 'u19', n: 19, t: 'Revaluar los riesgos', icon: 'scan-search', mins: 9, cl
  ],
  boss: [
   {k: 'choice', q: '¿Qué apartado pide repetir la evaluación de riesgos?', opts: ['8.2', '6.2', '9.2'], a: 0, ref: ['une', 14]},
-  {k: 'tf', q: 'Un incidente grave puede obligar a revaluar los riesgos.', a: true, ref: ['une', 14]},
+  {k: 'tf', q: 'Un incidente grave no es motivo para revaluar los riesgos antes de la fecha prevista.', a: false, ref: ['une', 14]},
   {k: 'choice', q: 'Definir los criterios de aceptación del riesgo es…', opts: ['6.1.2', '8.2', '10.2'], a: 0, ref: ['une', 9]},
   {k: 'tf', q: 'Las evaluaciones se hacen a intervalos planificados y cuando hay cambios importantes.', a: true, ref: ['une', 14]},
-  {k: 'choice', q: 'En el caso Albatrel, ¿dónde quedan los resultados de cada evaluación?', opts: ['En una nueva versión de REG-01', 'En la política', 'En ningún sitio'], a: 0}
+  {k: 'choice', q: 'En el caso Albatrel, ¿dónde quedan los resultados de cada evaluación?', opts: ['En una nueva versión de REG-01', 'En la política', 'En ningún sitio: basta con comentarlos en el Comité'], a: 0}
  ]
 });
 
@@ -173,17 +173,17 @@ U({id: 'u20', n: 20, t: 'Aplicar el tratamiento', icon: 'list-checks', mins: 9, 
   {id: 'u20l1', t: 'Ejecutar y demostrar', items: [
     {k: 'classify', q: '¿Sirve como evidencia de que una acción del plan se hizo?', buckets: [{t: 'Sí', c: '#34c759'}, {t: 'No', c: '#ff3b30'}], items: [['Informe de la consola con todos los discos cifrados', 0], ['Acta de la reunión que aprobó el cambio', 0], ['Captura de la configuración del MFA', 0], ['«Nos dijeron que ya estaba hecho»', 1]]},
     {k: 'choice', scenario: 'El plan de Albatrel decía «MFA en todas las cuentas antes de diciembre». En enero, la mitad de las cuentas sigue sin MFA y la SoA dice «Implantado».', q: '¿Qué falla?', opts: ['8.3 y la SoA no refleja el estado real', '7.3 concienciación', '4.1 contexto'], a: 0, ref: ['une', 14]},
-    {k: 'tf', q: 'Al completar una acción del plan conviene actualizar el riesgo residual.', a: true},
+    {k: 'tf', q: 'El riesgo residual se calcula una vez y no cambia al completar las acciones del plan.', a: false},
     {k: 'match', q: 'Une cada cláusula de la operación con su idea.', pairs: [['8.1', 'Controlar procesos, cambios y externos'], ['8.2', 'Revaluar los riesgos'], ['8.3', 'Aplicar el plan de tratamiento']], ref: ['une', 14]}
   ]}
  ],
  boss: [
-  {k: 'choice', q: 'La cláusula 8.3 pide…', opts: ['Implementar el plan de tratamiento y conservar los resultados', 'Definir la política', 'Hacer la auditoría interna'], a: 0, ref: ['une', 14]},
+  {k: 'choice', q: 'La cláusula 8.3 pide…', opts: ['Implementar el plan de tratamiento y conservar los resultados', 'Definir la política', 'Hacer la auditoría interna y presentar los resultados a la dirección'], a: 0, ref: ['une', 14]},
   {k: 'tf', q: 'Un control sin evidencia es invisible para el auditor.', a: true, ref: ['s3', 24]},
-  {k: 'choice', q: '¿Qué documento debe reflejar el estado real de implantación de los controles?', opts: ['La Declaración de Aplicabilidad', 'El organigrama', 'El contrato laboral'], a: 0, ref: ['cl810', 5]},
+  {k: 'choice', q: '¿Qué documento debe reflejar el estado real de implantación de los controles?', opts: ['La Declaración de Aplicabilidad', 'El organigrama', 'El contrato laboral de cada responsable'], a: 0, ref: ['cl810', 5]},
   {k: 'tf', q: 'Con la cláusula 8 termina la fase Hacer del PDCA.', a: true, ref: ['cl810', 7]},
   {k: 'choice', q: 'Tras la operación, ¿qué cláusula comprueba si el SGSI funciona?', opts: ['9', '4', '7'], a: 0, ref: ['cl810', 6]},
-  {k: 'choice', q: 'Una acción del plan sin responsable ni plazo…', opts: ['Es difícil de seguir y de demostrar', 'Es lo recomendable', 'No afecta al SGSI'], a: 0}
+  {k: 'choice', q: 'Una acción del plan sin responsable ni plazo…', opts: ['Es difícil de seguir y de demostrar', 'Es lo recomendable para dejar margen al equipo', 'No afecta al SGSI'], a: 0}
  ]
 });
 

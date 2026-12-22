@@ -36,6 +36,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
+    def do_GET(self):
+        # El pack privado es opcional: si no existe, un guion vacío en lugar de un 404 en la consola
+        clean = urllib.parse.unquote(self.path.split('?', 1)[0].split('#', 1)[0])
+        if clean.startswith('/data/private/') and clean.endswith('.js') and not os.path.isfile(self.translate_path(self.path)):
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/javascript')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        super().do_GET()
+
     def translate_path(self, path):
         clean = urllib.parse.unquote(path.split('?', 1)[0].split('#', 1)[0])
         for prefix, (base, exts) in ROUTES.items():

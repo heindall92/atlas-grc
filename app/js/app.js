@@ -1,9 +1,16 @@
 /* Atlas GRC · aplicación: cabecera, rutas, buscador (Ctrl K), arranque y normas. */
 (function () {
-  const {h, icon, toast, menu, pill, ticker, transition} = UI;
+  const {h, icon, toast, menu, ticker, transition} = UI;
   const $ = (s) => document.querySelector(s);
-  const TABS = [['#/', 'house', 'Hoy'], ['#/ruta', 'map', 'Ruta'], ['#/norma', 'layers', 'Norma'], ['#/repaso', 'refresh-cw', 'Repaso'], ['#/examen', 'graduation-cap', 'Examen']];
-  const MORE = [['#/glosario', 'book-a', 'Glosario', 'Los términos clave'], ['#/caso', 'briefcase', 'Caso Albatrel', 'Tu empresa de prácticas'], ['#/ciudad', 'building-2', 'Ciudad de Albatrel', 'La ciudad que levantas estudiando'], ['#/auditoria', 'scan-search', 'Simulador de auditoría', 'Practica una auditoría interna con Albatrel'], ['#/biblioteca', 'library', 'Biblioteca', 'Enlaces oficiales y gratuitos'], ['#/progreso', 'chart-column', 'Progreso', 'Racha, constancia e insignias'], ['#/normas', 'compass', 'Normas', 'ISO 27001, ENS y más'], ['#/acerca', 'info', 'Acerca de', 'Autor, código y herramientas GRC']];
+  /* Navegación: en escritorio, barra lateral por secciones; en pantallas pequeñas, barra inferior con las cuatro
+     más usadas y «Más» */
+  const SECTIONS = [
+    ['Estudiar', [['#/', 'house', 'Hoy', 'Tu siguiente paso'], ['#/ruta', 'map', 'Ruta', 'Los bloques y sus unidades'], ['#/plan', 'calendar', 'Mi plan', 'Fecha, tareas y calendario']]],
+    ['Practicar', [['#/repaso', 'refresh-cw', 'Repaso', 'Tarjetas y errores pendientes'], ['#/examen', 'graduation-cap', 'Simulacro', 'Ensaya el examen de CertiProf'], ['#/auditoria', 'scan-search', 'Simulador de auditoría', 'Cinco casos con Albatrel']]],
+    ['Consultar', [['#/norma', 'layers', 'Norma', 'Cláusulas y 93 controles'], ['#/glosario', 'book-a', 'Glosario', 'Los términos clave'], ['#/caso', 'briefcase', 'Caso Albatrel', 'Tu empresa de prácticas'], ['#/ciudad', 'building-2', 'Ciudad', 'La que levantas estudiando'], ['#/biblioteca', 'library', 'Biblioteca', 'Enlaces oficiales y gratuitos']]],
+    ['Tú', [['#/progreso', 'chart-column', 'Progreso', 'Racha, constancia e insignias'], ['#/perfil', 'user-round', 'Perfil y ajustes', 'Nombre, tema, idioma y copia'], ['#/acerca', 'info', 'Acerca de', 'Autor, código y herramientas GRC']]]
+  ];
+  const DOCK = ['#/', '#/ruta', '#/repaso', '#/examen'];
   let leaveFns = [];
 
   const App = {
@@ -49,19 +56,19 @@
       if (parts.every(p => /^\d{1,2}\.\d{1,2}(\.\d)?$/.test(p.trim()))) return parts.map(p => name(p.trim())).join(' y ');
       return txt;
     },
+    /* Preguntas del simulacro: prácticas y jefes, sin repetir enunciado */
     examBank() {
       const bank = [], seen = new Set();
-      (window.EXAM_EZEQUIEL || []).forEach(q => {
-        const tf = q.opts.length === 2 && q.opts[0] === 'Verdadero';
-        bank.push({id: 'ez' + q.n, k: tf ? 'tf' : 'choice', q: q.q, opts: tf ? ['Verdadero', 'Falso'] : q.opts, a: tf ? q.a === 0 : q.a, why: q.why + (q.note ? ' (' + q.note + ')' : ''), src: 'Ezequiel', ref: ['exam', q.page]});
-        seen.add(q.q);
-      });
-      Object.values(App.T().units || {}).forEach(u => [...u.boss, ...u.labs.flatMap(l => l.items)].forEach((it, k) => {
-        if ((it.k === 'choice' || it.k === 'tf') && !seen.has(it.q)) { seen.add(it.q); bank.push(Object.assign({id: u.id + ':' + k + ':' + it.q.length, src: 'Unidad ' + u.n}, it)); }
-      }));
+      const add = (it) => { const k = it.q + '|' + (it.scenario || ''); if ((it.k === 'choice' || it.k === 'tf') && !seen.has(k)) { seen.add(k); bank.push(it); } };
+      ATLAS.items.forEach(it => { if (it.src === 'Ezequiel') add(it); });
+      Object.values(App.T().units || {}).forEach(u => [...u.boss, ...u.labs.flatMap(l => l.items)].forEach(add));
       return bank;
     },
-    setTrack(id) { Store.set('track', id); applyTrack(); renderHeader(); },
+    SECTIONS,
+    /* Ir a una dirección aunque sea la misma en la que ya estás */
+    go(href) { if (location.hash === href || (href === '#/' && !location.hash)) route(); else location.hash = href; },
+    same(e) { if (location.hash === e.currentTarget.getAttribute('href')) { e.preventDefault(); route(); } },
+    setTrack(id) { Store.set('track', id); applyTrack(); renderHeader(); markTabs(); },
     setSkin(s) {
       const root = document.documentElement;
       if (!UI.RM()) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 380); }
@@ -71,36 +78,9 @@
   };
   window.App = App;
 
-  /* ── Color de la norma activa ── */
-  // Pieles de color: índigo (malva, la de la norma), coral, azul eléctrico y verde
-  const SKINS = {
-    coral: {color: '#f2545b', color2: '#ff9a76', dark: '#ff7a7f', dark2: '#ffb199'},
-    azul: {color: '#1f5cff', color2: '#00b8ff', dark: '#4f86ff', dark2: '#4fd8ff'},
-    verde: {color: '#0f9b57', color2: '#7cc83a', dark: '#34d27d', dark2: '#a6e65a'}
-  };
-  App.SKINS = SKINS;
-  function applyTrack() {
-    const skin = SKINS[Store.s.skin] ? Store.s.skin : null;
-    if (skin) document.documentElement.dataset.skin = skin; else delete document.documentElement.dataset.skin;
-    const t = Object.assign({}, App.trackInfo(), skin ? SKINS[skin] : {});
-    let st = $('#track-style'); if (!st) { st = h('style#track-style'); document.head.append(st); }
-    const dark = `--track:${t.dark};--track-2:${t.dark2};--track-ink:#0b0a1a`;
-    st.textContent = `:root{--track:${t.color};--track-2:${t.color2};--track-ink:#fff}
-      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}
-      :root[data-theme="dark"]{${dark}}`;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.color);
-  }
-  function applyTheme() {
-    const th = Store.s.theme;
-    if (th) document.documentElement.setAttribute('data-theme', th); else document.documentElement.removeAttribute('data-theme');
-  }
-  const isDark = () => Store.s.theme ? Store.s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  function toggleTheme() {
-    const root = document.documentElement;
-    if (!UI.RM()) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 380); }
-    Store.set('theme', isDark() ? 'light' : 'dark'); applyTheme(); paintThemeBtn();
-  }
-  function paintThemeBtn() { const b = $('#theme-btn'); if (b) { b.textContent = ''; b.append(icon(isDark() ? 'sun' : 'moon')); b.setAttribute('aria-label', isDark() ? 'Tema claro' : 'Tema oscuro'); } }
+  /* ── Color: el acento elegido o, si no hay, el de la norma activa ── */
+  function applyTrack() { const t = App.trackInfo(); PINTA.acento(Store.s.skin, {color: t.color, color2: t.color2, dark: PINTA.MALVA.dark, dark2: t.dark2}); }
+  const applyTheme = () => { PINTA.tema(Store.s.theme || 'light'); document.querySelectorAll('.pts').forEach(b => b.setAttribute('aria-checked', String(document.documentElement.dataset.theme === 'dark'))); };
 
   /* ── Pie de página: marca, mapa del sitio, ecosistema y autor ── */
   function renderFooter() {
@@ -138,61 +118,73 @@
     } else f.classList.add('in');
   }
 
-  /* ── Cabecera, pestañas y dock ── */
+  /* ── Cabecera, barra lateral y barra inferior ── */
+  const mark = () => h('a.mark', {href: '#/', 'aria-label': 'Atlas GRC, inicio'}, icon('atlas'));
+  const trackBtn = () => h('button.track-btn.press', {type: 'button', 'aria-haspopup': 'menu', title: 'Norma que estudias', onclick: (e) => trackMenu(e.currentTarget)}, h('i'), App.trackInfo().short, icon('chevron-down'));
   function renderHeader() {
-    const t = App.trackInfo();
-    const hdr = $('#hdr'); hdr.textContent = '';
-    const tabs = h('nav.tabs', {'aria-label': 'Secciones'}, TABS.map(([href, ic, l]) => h('a', {href}, icon(ic), h('span', l))));
-    const trackBtn = h('button.track-btn.press', {type: 'button', 'aria-haspopup': 'menu', onclick: (e) => trackMenu(e.currentTarget)}, h('i'), t.short, icon('chevron-down'));
     const xp = h('span#xp-n', String(Store.s.xp)); xp.dataset.v = String(Store.s.xp);
-    hdr.append(
-      h('div.brand', h('a.mark', {href: '#/', 'aria-label': 'Atlas GRC, inicio'}, icon('atlas')), h('div.wordmark', h('b', 'Atlas GRC'), h('small', 'Estudio personal')), trackBtn),
-      tabs,
+    $('#hdr').replaceChildren(
+      h('div.brand', mark(), h('div.wordmark', h('b', 'Atlas GRC'))),
+      h('button.search.press', {type: 'button', onclick: Search.show, 'aria-label': 'Buscar (Ctrl K)'}, icon('search'), h('span.lbl', 'Buscar cláusulas, controles, términos…'), h('kbd', 'Ctrl K')),
       h('div.hdr-r',
-        h('span.chip.streak', {title: 'Días seguidos estudiando'}, icon('flame'), h('span#streak-n', String(Store.streak()))),
-        h('span.chip.xp', {title: 'Experiencia total'}, icon('zap'), xp),
-        h('button.search.press', {type: 'button', onclick: () => cmdk(true), 'aria-label': 'Buscar (Ctrl K)'}, icon('search'), h('span.lbl', 'Buscar'), h('kbd', 'Ctrl K')),
+        h('span.chip.streak', {title: 'Días seguidos estudiando'}, icon('flame'), h('span#streak-n', String(Store.streak())), h('span.sr', ' días de racha')),
+        h('span.chip.xp', {title: 'Experiencia total'}, icon('zap'), xp, h('span.sr', ' XP')),
         h('div.lang-seg', {role: 'group', 'aria-label': 'Idioma'}, [['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, l, full]) =>
-          h('button.press', {type: 'button', 'aria-pressed': String(I18N.lang === k), title: full, lang: k, onclick: () => { if (I18N.lang !== k) I18N.set(k); }}, l))),
-        h('button#theme-btn.ib.press', {type: 'button', onclick: toggleTheme}),
-        h('button.ib.press', {type: 'button', 'aria-label': 'Más', 'aria-haspopup': 'menu', onclick: (e) => moreMenu(e.currentTarget)}, icon('ellipsis'))));
-    paintThemeBtn();
-    const dock = $('#dock'); dock.textContent = '';
-    [...TABS.slice(0, 4), ['#/mas', 'ellipsis', 'Más']].forEach(([href, ic, l]) => dock.append(h('a', {href}, icon(ic), l)));
+          h('button.press', {type: 'button', 'aria-pressed': String(I18N.lang === k), 'aria-label': full, lang: k, onclick: () => { if (I18N.lang !== k) I18N.set(k); }}, l))),
+        Pin.themeSwitch(),
+        h('a.ib.press.me', {href: '#/perfil', 'aria-label': 'Perfil y ajustes', title: 'Perfil y ajustes'}, Profile.avatar())));
+    const link = ([href, ic, t]) => h('a', {href}, icon(ic), h('span', t), href === '#/repaso' ? h('b.due', {hidden: true}) : null);
+    $('#side').replaceChildren(h('div.side-h', mark(), h('div.wordmark', h('b', 'Atlas GRC')), trackBtn()),
+      h('nav', {'aria-label': 'Secciones'}, SECTIONS.map(([t, l]) => h('div.side-s', h('h2', t), l.map(link)))));
+    const all = SECTIONS.flatMap(x => x[1]);
+    $('#dock').replaceChildren(...DOCK.map(k => link(all.find(x => x[0] === k))), h('a', {href: '#/mas'}, icon('ellipsis'), h('span', 'Más')));
+    paintDue();
   }
-  function markTabs(instant) {
-    const cur = '#' + (location.hash.slice(1) || '/');
-    const base = cur.startsWith('#/u/') || cur.startsWith('#/leccion') || cur.startsWith('#/lab') || cur.startsWith('#/jefe') ? '#/ruta'
-      : cur.startsWith('#/norma') ? '#/norma' : cur.startsWith('#/repaso') ? '#/repaso' : cur;
-    document.querySelectorAll('.tabs a, .dock a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === base ? 'page' : 'false'));
-    const tabs = $('.tabs'); if (tabs) pill(tabs, 'a[aria-current="page"]', instant);
+  /* Cuántos repasos esperan hoy */
+  function paintDue() {
+    const n = Store.dueCards(App.T().glossary.map(g => g.key || g[0])).length + Store.dueMistakes().length;
+    document.querySelectorAll('.due').forEach(b => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; });
+  }
+  function markTabs() {
+    const seg = (location.hash.slice(2) || '').split('/')[0];
+    const base = '#/' + ({u: 'ruta', b: 'ruta', leccion: 'ruta', lab: 'ruta', jefe: 'ruta', doc: 'caso', construir: 'caso', normas: 'mas'}[seg] || seg);
+    document.querySelectorAll('.side a, .dock a, .me').forEach(a => { if (a.getAttribute('href') === base) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (!document.querySelector('.dock a[aria-current]')) { const m = $('.dock a[href="#/mas"]'); m && m.setAttribute('aria-current', 'page'); }
   }
   function trackMenu(anchor) {
     menu(anchor, ATLAS.tracks.map(t => h('button.menu-i', {type: 'button', role: 'menuitem', disabled: t.status !== 'activo' || null, style: {'--c': t.color},
-      onclick: () => { App.setTrack(t.id); document.querySelectorAll('.menu').forEach(m => m.remove()); route(); }},
+      onclick: () => { App.setTrack(t.id); UI.closeAll(); route(); }},
       h('i'), h('div', h('b', t.name), h('small', t.status === 'activo' ? t.sub : 'Próximamente')), t.id === Store.s.track ? icon('check') : null)));
   }
-  function moreMenu(anchor) {
-    const close = menu(anchor, [...MORE.map(([href, ic, t, s]) => h('button.menu-i', {type: 'button', role: 'menuitem', onclick: () => { close(); location.hash = href; }}, h('span', {style: {display: 'grid', placeItems: 'center', width: '30px', height: '30px', borderRadius: '9px', background: 'var(--fill)'}}, icon(ic)), h('div', h('b', t), h('small', s)))),
-      h('button.menu-i', {type: 'button', role: 'menuitem', onclick: () => { close(); Views.settings(); }}, h('span', {style: {display: 'grid', placeItems: 'center', width: '30px', height: '30px', borderRadius: '9px', background: 'var(--fill)'}}, icon('settings')), h('div', h('b', 'Ajustes y ayuda'), h('small', 'Meta, sonido, copia de seguridad')))]);
-  }
   Store.on((what) => {
-    if (what === 'xp' || what === 'all') { const x = $('#xp-n'); x && ticker(x, Store.s.xp); const s = $('#streak-n'); s && (s.textContent = Store.streak()); }
+    if (what === 'xp' || what === 'all' || what === 'sync') { const x = $('#xp-n'); x && ticker(x, Store.s.xp); const s = $('#streak-n'); s && (s.textContent = Store.streak()); }
+    if (what === 'name') { const m = $('.me'); m && m.replaceChildren(Profile.avatar()); }
+    if (what === 'cards' || what === 'progress') paintDue();
+    if (what === 'nosave') toast('Este navegador no deja guardar: tu progreso se perderá al cerrar la pestaña', {icon: 'triangle-alert', ms: 9000, kind: 'bad'});
+    if (what === 'all') { applyTheme(); applyTrack(); renderHeader(); Plan.reset(); route(); }
+    /* Otra pestaña ha guardado algo: se repinta si no hay un ejercicio, un diálogo ni un texto a medias */
+    if (what === 'sync') { applyTheme(); applyTrack(); paintDue(); if (!document.body.classList.contains('focus') && !UI.modalOpen() && !document.activeElement.matches('input,textarea,select,.flash')) route(true); }
   });
 
   /* ── Rutas ── */
-  function route() {
+  let first = true;
+  function route(quiet) {
     leaveFns.forEach(f => { try { f(); } catch (e) { /* nada */ } }); leaveFns = [];
     document.body.classList.remove('focus');
-    document.querySelectorAll('.sheet-wrap,.drawer,.menu').forEach(e => e.remove());
-    const parts = (location.hash.slice(2) || '').split('/');
+    UI.closeAll(); Pin.hideTip();
+    const parts = (location.hash.slice(2) || '').split('/').map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
     const T = App.T();
     const main = $('#main');
-    const show = (el) => { main.textContent = ''; main.append(el); };
-    const r = parts[0];
-    if (r === 'leccion' && T.units[parts[1]]) return startLesson(T.units[parts[1]]);
-    if (r === 'lab' && T.units[parts[1]]) return startLab(T.units[parts[1]], parts[2]);
-    if (r === 'jefe' && T.units[parts[1]]) return startBoss(T.units[parts[1]]);
+    const r = parts[0], own = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
+    const U = own(T.units, parts[1]);
+    document.title = pageTitle(parts, U) + ' · Atlas GRC';
+    markTabs();
+    if (!quiet) scrollTo(0, 0);
+    /* Entrar por un enlace a una práctica o un jefe todavía cerrados lleva a su unidad */
+    if ((r === 'lab' || r === 'jefe') && U && !Store.lessonDone(U.id)) { toast('Primero, la lección de esta unidad', {icon: 'lock'}); location.replace('#/u/' + U.id); return; }
+    if (r === 'leccion' && U) return startLesson(U);
+    if (r === 'lab' && U) return startLab(U, parts[2]);
+    if (r === 'jefe' && U) return startBoss(U);
     if (r === 'repaso' && parts[1] === 'errores') return startMistakes();
     if (r === 'construir') return Docs.build(parts[1]);
     let el;
@@ -202,9 +194,11 @@
       case 'u': el = Views.unit(parts[1]); break;
       case 'b': el = Views.block(parts[1]); break;
       case 'doc': el = Docs.view(parts[1]); break;
-      case 'norma': el = Views.norma(parts[1]); break;
+      case 'norma': el = Views.norma(parts[1], parts[2]); break;
       case 'repaso': el = parts[1] === 'tarjetas' ? Views.flashcards() : Views.review(); break;
-      case 'glosario': el = Views.glossary(); break;
+      case 'glosario': el = Views.glossary(parts[1]); break;
+      case 'plan': el = Plan.view(); break;
+      case 'perfil': el = Profile.view(); break;
       case 'caso': el = Views.caso(); break;
       case 'ciudad': el = City.view(); break;
       case 'examen': el = Views.examCover(); break;
@@ -216,16 +210,25 @@
       case 'mas': el = moreView(); break;
       default: el = Views.notFound();
     }
-    show(el);
-    markTabs(false);
-    const title = {'': 'Hoy', ruta: 'Ruta', u: 'Unidad', norma: 'Mapa de la norma', repaso: 'Repaso', glosario: 'Glosario', caso: 'Caso Albatrel', examen: 'Simulacro', auditoria: 'Simulador de auditoría', biblioteca: 'Biblioteca', progreso: 'Progreso', normas: 'Normas', mas: 'Más'}[r];
-    document.title = (title ? title + ' · ' : '') + 'Atlas GRC';
+    main.replaceChildren(el); Pin.liquid(main);
+    /* El foco va al título de la pantalla nueva: con teclado o lector no hay que volver a recorrer el menú */
+    if (!first && !quiet && !UI.modalOpen()) { const t = main.querySelector('h1'); if (t && !main.contains(document.activeElement)) { t.tabIndex = -1; t.focus({preventScroll: true}); } }
+    first = false;
+  }
+  function pageTitle(p, u) {
+    const T = App.T(), r = p[0], t = (s) => I18N.t(s);
+    if (u) return t('Unidad ' + u.n) + ' · ' + u.t;
+    if (r === 'b') { const m = T.modules.find(x => x.id === p[1]); if (m) return t('Bloque ' + m.n) + ' · ' + m.t; }
+    if (r === 'doc' || r === 'construir') { const d = T.caso.docs.find(x => x.id === p[1]); if (d) return d.code + ' · ' + d.t; }
+    if (r === 'auditoria' && p[1]) { const C = Object.prototype.hasOwnProperty.call(AUDIT.cases, p[1]) && AUDIT.cases[p[1]]; if (C) return t('Caso ' + C.n) + ' · ' + C.t; }
+    if (r === 'repaso' && p[1]) return t(p[1] === 'tarjetas' ? 'Tarjetas' : 'Mis errores');
+    const s = SECTIONS.flatMap(x => x[1]).find(x => x[0] === '#/' + r);
+    return t(s ? s[2] : r === 'mas' ? 'Más' : r === 'normas' ? 'Normas' : 'Página no encontrada');
   }
   function moreView() {
-    return h('div.view', h('h1', 'Más'), h('div.lib', [...MORE.map(([href, ic, t, s]) => h('a.lib-i', {href}, h('span.li', icon(ic)), h('div', h('b', t), h('small', s)), icon('chevron-right'))),
-      h('button.lib-i', {type: 'button', style: {textAlign: 'left', width: '100%', font: 'inherit'}, onclick: () => Views.settings()}, h('span.li', icon('settings')), h('div', h('b', 'Ajustes y ayuda'), h('small', 'Meta, sonido, copia de seguridad')), icon('chevron-right')),
-      h('button.lib-i', {type: 'button', style: {textAlign: 'left', width: '100%', font: 'inherit'}, onclick: toggleTheme}, h('span.li', icon('moon')), h('div', h('b', 'Cambiar tema'), h('small', 'Claro u oscuro')), icon('chevron-right')),
-      h('button.lib-i', {type: 'button', style: {textAlign: 'left', width: '100%', font: 'inherit'}, onclick: () => I18N.set(I18N.lang === 'en' ? 'es' : 'en')}, h('span.li', icon('globe')), h('div', h('b', I18N.lang === 'en' ? 'Español' : 'English'), h('small', 'Cambiar de idioma')), icon('chevron-right'))]));
+    const shown = new Set(DOCK);
+    return h('div.view', h('h1', 'Más'), SECTIONS.map(([t, l]) => { const rest = l.filter(x => !shown.has(x[0])); return rest.length ? h('div.sec.more-s', h('h2', t), h('div.lib', rest.map(([href, ic, n, s]) => h('a.lib-i', {href}, h('span.li', icon(ic)), h('div', h('b', n), h('small', s)), icon('chevron-right'))))) : null; }),
+      h('div.sec.more-s', h('h2', 'Norma'), h('div.lib', h('a.lib-i', {href: '#/normas'}, h('span.li', icon('compass')), h('div', h('b', 'Normas'), h('small', 'ISO 27001 hoy; ENS y más después')), icon('chevron-right')))));
   }
 
   /* ── Arrancar reproductores ── */
@@ -233,7 +236,6 @@
     Player.run({
       title: 'Unidad ' + u.n + ' · ' + u.t + ' · Lección', mode: 'lesson', backHref: '#/u/' + u.id,
       steps: u.lesson.map(s => s.check ? {ex: s} : {idea: s}),
-      keyOf: (it) => u.id + ':l:' + it.q,
       onFinish({pct}) {
         const first = Store.finishLesson(u.id);
         if (first) { Store.addXP(20); toast('+20 XP · Lección terminada', {icon: 'zap', kind: 'xp'}); }
@@ -249,7 +251,6 @@
     Player.run({
       title: 'Unidad ' + u.n + ' · Práctica ' + (k + 1) + ' · ' + lab.t, mode: 'lab', backHref: '#/u/' + u.id,
       steps: lab.items.map(it => ({ex: it})),
-      keyOf: (it) => lab.id + ':' + it.q,
       onFinish({pct}) {
         const r = Store.finishLab(lab.id, pct);
         let bonus = 0;
@@ -271,7 +272,6 @@
     Player.run({
       title: 'Unidad ' + u.n + ' · Jefe', mode: 'boss', backHref: '#/u/' + u.id,
       steps: Ex.shuffle(u.boss).map(it => ({ex: it})),
-      keyOf: (it) => u.id + ':boss:' + it.q,
       onFinish({pct, lives}) {
         const won = lives > 0;
         const r = Store.finishBoss(u.id, won, pct);
@@ -288,64 +288,14 @@
     const due = Store.dueMistakes().slice(0, 15);
     if (!due.length) { toast('No tienes errores pendientes hoy'); location.hash = '#/repaso'; return; }
     Player.run({
-      title: 'Mis errores · ' + due.length + ' preguntas', mode: 'review', backHref: '#/repaso',
-      steps: due.map(m => ({ex: Object.assign({_key: m.key}, m.item)})),
-      keyOf: (it) => it._key,
-      onGrade: (it, ok) => Store.gradeMistake(it._key, ok),
+      title: due.length === 1 ? 'Mis errores · 1 pregunta' : 'Mis errores · ' + due.length + ' preguntas', mode: 'review', backHref: '#/repaso',
+      steps: due.map(m => ({ex: m.item})),
+      onGrade: (it, ok) => Store.gradeMistake(it.id, ok),
       onFinish({pct}) {
         return {title: 'Repaso de errores hecho', icon: 'target', medal: pct >= .7 ? 'track' : 'grey', score: Math.round(pct * 100) + ' %',
           text: 'Los que has acertado vuelven más tarde; los fallados, mañana. Al acertar 3 veces salen de la lista.', next: '#/repaso', nextLabel: 'Volver al repaso'};
       }
     });
-  }
-
-  /* ── Buscador (Ctrl K): sin animación al abrir por teclado, como pide Emil para lo que se usa mucho ── */
-  function searchIndex() {
-    const T = App.T(), idx = [];
-    TABS.concat(MORE).forEach(([href, ic, t, s]) => idx.push({g: 'Ir a', ic, t, s: s || '', go: () => { location.hash = href; }}));
-    Views.allUnits().forEach(u => idx.push({g: 'Unidades', ic: u.icon || 'book-open', t: 'Unidad ' + u.n + ' · ' + u.t, s: u.s, go: () => { location.hash = '#/u/' + u.id; }}));
-    (T.norma ? T.norma.clauses : []).forEach(c => c.sub.forEach(s => idx.push({g: 'Cláusulas', ic: 'scroll-text', t: s.n + ' · ' + s.t, s: s.plain, go: () => { location.hash = '#/norma'; setTimeout(() => document.querySelectorAll('.cl').forEach(b => { if (b.textContent.startsWith(s.n)) b.click(); }), 80); }})));
-    (T.norma ? T.norma.controls : []).forEach(c => idx.push({g: 'Controles', ic: 'shield', t: c[0] + ' · ' + c[1], s: c[2], go: () => { location.hash = '#/norma/controles'; setTimeout(() => document.querySelectorAll('.ctl').forEach(b => { if (b.querySelector('.n').textContent === c[0]) b.click(); }), 80); }}));
-    ((T.caso && T.caso.docs) || []).forEach(d => idx.push({g: 'Documentos de Albatrel', ic: 'file-text', t: d.code + ' · ' + d.t, s: d.why, go: () => { location.hash = '#/doc/' + d.id; }}));
-    (T.glossary || []).forEach(g => idx.push({g: 'Glosario', ic: 'book-a', t: g[0], s: g[1], go: () => { location.hash = '#/glosario'; }}));
-    idx.push({g: 'Acciones', ic: 'moon', t: 'Cambiar tema claro/oscuro', s: '', go: toggleTheme});
-    idx.push({g: 'Acciones', ic: 'settings', t: 'Ajustes y ayuda', s: 'Meta diaria, sonido, copia de seguridad', go: () => Views.settings()});
-    return idx;
-  }
-  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-  function cmdk(byMouse) {
-    if ($('.cmd-wrap')) { $('.cmd-wrap').remove(); return; }
-    const idx = searchIndex();
-    const input = h('input', {type: 'text', placeholder: 'Busca una cláusula, un control, un término…', 'aria-label': 'Buscar', autocomplete: 'off'});
-    const res = h('div.cmd-r', {role: 'listbox'});
-    let items = [], sel = 0;
-    const close = () => wrap.remove();
-    const draw = () => {
-      const q = norm(input.value.trim());
-      let list = q ? idx.map(it => { const t = norm(it.t), s = norm(it.s); const sc = t.startsWith(q) ? 3 : t.includes(q) ? 2 : s.includes(q) ? 1 : 0; return [sc, it]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 40)
-        : idx.filter(it => it.g === 'Ir a' || it.g === 'Unidades');
-      res.textContent = ''; items = []; sel = Math.min(sel, Math.max(0, list.length - 1));
-      if (!list.length) { res.append(h('div.cmd-e', 'Sin resultados para «' + input.value + '»')); return; }
-      let g = null;
-      list.forEach((it, k) => {
-        if (it.g !== g) { g = it.g; res.append(h('div.cmd-g', g)); }
-        const b = h('button.cmd-i', {type: 'button', role: 'option', 'aria-selected': String(k === sel), onclick: () => { close(); it.go(); }, onmousemove: () => { if (sel !== k) { sel = k; mark(); } }},
-          h('span.ci', icon(it.ic)), h('span', h('b', it.t), it.s ? h('small', it.s) : null));
-        items.push(b); res.append(b);
-      });
-    };
-    const mark = () => { items.forEach((b, k) => b.setAttribute('aria-selected', String(k === sel))); items[sel] && items[sel].scrollIntoView({block: 'nearest'}); };
-    input.addEventListener('input', () => { sel = 0; draw(); });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, items.length - 1); mark(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
-      else if (e.key === 'Enter') { e.preventDefault(); items[sel] && items[sel].click(); }
-      else if (e.key === 'Escape') close();
-    });
-    const wrap = h('div.cmd-wrap', {role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Buscar'}, h('div.scrim', {onclick: close}),
-      h('div.cmd' + (byMouse ? '.anim' : ''), h('div.cmd-f', icon('search'), input, h('kbd', 'Esc')), res,
-        h('div.cmd-foot', h('span', h('kbd', '↑↓'), ' moverte'), h('span', h('kbd', 'Intro'), ' abrir'), h('span', h('kbd', 'Esc'), ' cerrar'))));
-    document.body.append(wrap); draw(); input.focus();
   }
 
   /* ── Arranque (primera visita) ── */
@@ -360,15 +310,18 @@
   setInterval(() => { if (active && !document.hidden) Store.addMinutes(1); active = false; }, 60000);
 
   /* ── Inicio ── */
+  I18N.observe();
   applyTheme(); applyTrack(); renderHeader(); renderFooter();
-  addEventListener('hashchange', () => transition(route));
-  addEventListener('resize', () => markTabs(true));
+  addEventListener('hashchange', () => transition(() => route()));
   addEventListener('scroll', () => $('#hdr').classList.toggle('scrolled', scrollY > 4), {passive: true});
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintThemeBtn);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdk(false); }
-    else if (e.key === '/' && !e.target.matches('input,textarea') && !document.body.classList.contains('focus')) { e.preventDefault(); cmdk(false); }
+    const typing = e.target.matches && e.target.matches('input,textarea,select'), focus = document.body.classList.contains('focus');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!focus) Search.toggle(); }
+    else if (e.key === '/' && !typing && !focus && !UI.modalOpen()) { e.preventDefault(); Search.show(); }
   });
-  route(); markTabs(true); boot();
-  document.fonts && document.fonts.ready.then(() => markTabs(true));
+  route(); boot();
+  /* La página abierta de un día para otro: al volver se repinta con la fecha nueva */
+  let today = Store.day();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Store.day() !== today) { today = Store.day(); if (!document.body.classList.contains('focus') && !UI.modalOpen()) { Plan.reset(); route(true); } } });
 })();

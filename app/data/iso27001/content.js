@@ -107,10 +107,10 @@ U({id: 'u0', n: 0, t: 'Empieza aquí', icon: 'compass', mins: 6,
   ]}
  ],
  boss: [
-  {k: 'tf', q: 'El SGSI es un sistema de gestión, no un producto.', a: true, ref: ['uc01', 6]},
+  {k: 'tf', q: 'Un SGSI es un producto que se compra y se instala.', a: false, ref: ['uc01', 6]},
   {k: 'choice', q: '¿Cuántos controles tiene el Anexo A de la versión 2022?', opts: ['114', '93', '74'], a: 1, ref: ['s1', 8]},
   {k: 'tf', q: 'Los controles del Anexo A se eligen según los riesgos.', a: true, ref: ['une', 10]},
-  {k: 'choice', q: '¿Qué valida un organismo de certificación externo?', opts: ['Que el SGSI cumple los requisitos de la norma', 'Que la empresa no tendrá incidentes', 'Que el antivirus está actualizado'], a: 0, ref: ['s1', 8]}
+  {k: 'choice', q: '¿Qué valida un organismo de certificación externo?', opts: ['Que el SGSI cumple los requisitos de la norma', 'Que la empresa no sufrirá incidentes de seguridad mientras dure el certificado', 'Que el antivirus está actualizado'], a: 0, ref: ['s1', 8]}
  ]
 });
 
@@ -161,10 +161,10 @@ U({id: 'u1', n: 1, t: 'GRC y por qué existen las normas', icon: 'shield-check',
  ],
  boss: [
   {k: 'choice', q: '¿Qué significa la «C» de GRC?', opts: ['Confidencialidad', 'Cumplimiento', 'Control'], a: 1, ref: ['s1', 4]},
-  {k: 'tf', q: 'NIS2 es una directiva europea.', a: true, ref: ['s1', 7]},
-  {k: 'choice', q: '¿Quién certifica la ISO 27001 de una organización en España?', opts: ['Una entidad de certificación acreditada por ENAC', 'El BOE', 'El propio responsable de sistemas'], a: 0, ref: ['s1', 8]},
+  {k: 'tf', q: 'NIS2 es un reglamento europeo que se aplica directamente, sin ley nacional.', a: false, ref: ['s1', 7]},
+  {k: 'choice', q: '¿Quién certifica la ISO 27001 de una organización en España?', opts: ['Una entidad de certificación acreditada por ENAC', 'El BOE', 'El responsable de sistemas, si firma una declaración de conformidad'], a: 0, ref: ['s1', 8]},
   {k: 'tf', q: 'El ENS clasifica los sistemas en categorías BÁSICA, MEDIA y ALTA.', a: true, ref: ['s1', 8]},
-  {k: 'choice', q: '¿Por qué a Albatrel le exigen el ENS?', opts: ['Porque tiene 60 empleados', 'Porque presta servicios a la Administración pública', 'Porque está en Zaragoza'], a: 1, ref: ['s1', 8]},
+  {k: 'choice', q: '¿Por qué a Albatrel le exigen el ENS?', opts: ['Porque supera los 50 empleados que fija la ley como umbral', 'Porque presta servicios a la Administración pública', 'Porque está en Zaragoza'], a: 1, ref: ['s1', 8]},
   {k: 'choice', q: '¿Qué faltó en Colonial Pipeline?', opts: ['Copias de seguridad', 'Autenticación multifactor (MFA)', 'Un antivirus'], a: 1, ref: ['s1', 5]},
   {k: 'tf', q: 'Una guía como la CCN-STIC 825 tiene consecuencias legales directas si no se sigue.', a: false, ref: ['s1', 7]},
   {k: 'tf', q: 'La ISO 27001 se puede aplicar a una organización de cualquier tamaño y sector.', a: true, ref: ['une', 6]}
@@ -202,14 +202,14 @@ U({id: 'u2', n: 2, t: 'La familia ISO 27000 y quién es quién', icon: 'library'
   ]},
   {id: 'u2l2', t: 'Organismos', items: [
     {k: 'match', q: 'Une cada organismo con su función.', pairs: [['CCN', 'Autoridad técnica del ENS'], ['INCIBE', 'Sector privado y ciudadanía'], ['ENAC', 'Acredita a los certificadores'], ['ENISA', 'Agencia de ciberseguridad de la UE']], ref: ['s1', 9]},
-    {k: 'choice', q: '¿Qué relaciona la guía CCN-STIC 825?', opts: ['Los controles de la ISO 27001 con las medidas del ENS', 'El RGPD con NIS2', 'MAGERIT con PILAR'], a: 0, ref: ['s1', 10]},
+    {k: 'choice', q: '¿Qué relaciona la guía CCN-STIC 825?', opts: ['Los controles de la ISO 27001 con las medidas del ENS', 'Los artículos del RGPD con las obligaciones de la directiva NIS2', 'MAGERIT con PILAR'], a: 0, ref: ['s1', 10]},
     {k: 'match', q: 'Une cada tipo de equivalencia con su significado.', pairs: [['Total', 'Una implantación vale para los dos'], ['Parcial', 'Hay que completar con el otro marco'], ['Sin equivalencia', 'Hay que implantarlo aparte']], ref: ['s1', 10]}
   ]}
  ],
  boss: [
   {k: 'choice', q: '¿Qué norma tiene las definiciones oficiales?', opts: ['ISO 27000', 'ISO 27005', 'ISO 27701'], a: 0, ref: ['s1', 9]},
   {k: 'choice', q: '¿Quién acredita a los certificadores de la ISO 27001 en España?', opts: ['CCN', 'ENAC', 'INCIBE'], a: 1, ref: ['s1', 9]},
-  {k: 'tf', q: 'La ISO 27002 es una guía de los controles del Anexo A.', a: true, ref: ['s1', 9]},
+  {k: 'tf', q: 'La ISO 27002 es la norma con la que se certifica una organización.', a: false, ref: ['s1', 9]},
   {k: 'tf', q: 'El CCN es la autoridad técnica del ENS.', a: true, ref: ['s1', 9]},
   {k: 'choice', q: '¿En cuántos temas se agrupan los controles de 2022?', opts: ['14', '4', '11'], a: 1, ref: ['une', 18]},
   {k: 'choice', q: '¿Qué norma de la familia trata la privacidad?', opts: ['ISO 27701', 'ISO 27002', 'ISO 27005'], a: 0, ref: ['s1', 9]},
@@ -254,14 +254,14 @@ U({id: 'u3', n: 3, t: 'El SGSI y el ciclo PDCA', icon: 'refresh-cw', mins: 11,
  labs: [
   {id: 'u3l1', t: 'Ordena el ciclo', items: [
     {k: 'match', q: 'Une cada fase con lo que se hace en ella.', pairs: [['Planificar', 'Fijar política, objetivos y procesos'], ['Hacer', 'Implantar y operar los controles'], ['Verificar', 'Evaluar, auditar y medir'], ['Actuar', 'Acciones correctivas para mejorar']], ref: ['ucimp', 7]},
-    {k: 'choice', q: 'En la fase «Hacer» de un SGSI se…', opts: ['Mantiene y mejora el SGSI', 'Implanta y ejecuta el SGSI', 'Hace el seguimiento y la revisión'], a: 1, why: 'Pregunta del test final de UC01.', ref: ['uc01', 12]},
+    {k: 'choice', q: 'En la fase «Hacer» de un SGSI se…', opts: ['Mantiene y mejora el SGSI', 'Implanta y ejecuta el SGSI', 'Hace el seguimiento y la revisión'], a: 1, why: '«Hacer» es ejecutar lo planificado: implantar los controles y operar los procesos. Seguir y revisar es Verificar; mantener y mejorar es Actuar.', ref: ['uc01', 12]},
     {k: 'classify', q: 'Coloca cada cláusula en su fase del PDCA.', buckets: [{t: 'P', c: '#5e5ce6'}, {t: 'D', c: '#30b0c7'}, {t: 'C', c: '#ff9f0a'}, {t: 'A', c: '#34c759'}], items: [['4 Contexto', 0], ['5 Liderazgo', 0], ['6 Planificación', 0], ['7 Soporte', 1], ['8 Operación', 1], ['9 Evaluación', 2], ['10 Mejora', 3]], ref: ['ucimp', 7]}
   ]},
   {id: 'u3l2', t: 'Procesos y documentación', items: [
     {k: 'tf', q: 'En una empresa los procesos son independientes y no se relacionan.', a: false, why: 'Las salidas de unos son las entradas de otros.', ref: ['ucimp', 3]},
     {k: 'choice', q: '¿Qué NO necesita cada actividad de un proceso?', opts: ['Un responsable', 'Un indicador medible', 'Que nadie la revise'], a: 2, ref: ['ucimp', 5]},
     {k: 'tf', q: 'Todas las organizaciones deben tener la misma cantidad de documentación.', a: false, why: 'Depende del tamaño, la actividad y la complejidad.', ref: ['uc01', 7]},
-    {k: 'choice', q: '¿Cuál es el factor de éxito más importante de un SGSI?', opts: ['Comprar un buen antivirus', 'La participación activa de la alta dirección', 'Contratar un auditor externo'], a: 1, ref: ['ucimp', 16]}
+    {k: 'choice', q: '¿Cuál es el factor de éxito más importante de un SGSI?', opts: ['Contar con las mejores herramientas técnicas del mercado', 'La participación activa de la alta dirección', 'Contratar un auditor externo'], a: 1, ref: ['ucimp', 16]}
   ]}
  ],
  boss: [
@@ -269,9 +269,9 @@ U({id: 'u3', n: 3, t: 'El SGSI y el ciclo PDCA', icon: 'refresh-cw', mins: 11,
   {k: 'choice', q: 'El capítulo «Soporte» corresponde a…', opts: ['Hacer', 'Actuar', 'Verificar'], a: 0, ref: ['ucimp', 7]},
   {k: 'tf', q: 'El PDCA es un sistema de mejora continua.', a: true, ref: ['ucimp', 6]},
   {k: 'choice', q: 'Las acciones correctivas tras una auditoría pertenecen a…', opts: ['Planificar', 'Actuar', 'Hacer'], a: 1, ref: ['ucimp', 7]},
-  {k: 'tf', q: 'La ISO 27001 es compatible con otros sistemas de gestión como la ISO 9001.', a: true, ref: ['ucimp', 9]},
+  {k: 'tf', q: 'La ISO 27001 no se puede integrar con otros sistemas de gestión como la ISO 9001.', a: false, ref: ['ucimp', 9]},
   {k: 'tf', q: 'Albatrel ya tiene un SGSI implantado.', a: false},
-  {k: 'choice', q: '¿Qué frase resume la importancia de la documentación?', opts: ['«Si no está documentado, no existe»', '«Menos papeles, más seguridad»', '«La documentación es opcional»'], a: 0, ref: ['s1', 14]}
+  {k: 'choice', q: '¿Qué frase resume la importancia de la documentación?', opts: ['«Si no está documentado, no existe»', '«Cuantos menos papeles, más segura es la empresa»', '«La documentación es opcional»'], a: 0, ref: ['s1', 14]}
  ]
 });
 
@@ -316,13 +316,13 @@ U({id: 'u4', n: 4, t: 'Vocabulario básico de seguridad', icon: 'book-a', mins: 
   ]},
   {id: 'u4l2', t: 'Activo, amenaza, riesgo', items: [
     {k: 'match', q: 'Une cada término con su definición.', pairs: [['Activo', 'Recurso necesario para funcionar'], ['Amenaza', 'Evento que puede causar un incidente'], ['Riesgo', 'Posibilidad de que una amenaza se materialice'], ['Impacto', 'Consecuencia sobre un activo'], ['Control', 'Mecanismo que reduce el riesgo']], ref: ['uc01', 11]},
-    {k: 'choice', q: 'La posibilidad de que una amenaza se materialice se llama…', opts: ['Activo', 'Riesgo', 'Impacto'], a: 1, why: 'Pregunta del test final de UC01.', ref: ['uc01', 12]},
+    {k: 'choice', q: 'La posibilidad de que una amenaza se materialice se llama…', opts: ['Activo', 'Riesgo', 'Impacto'], a: 1, why: 'El riesgo combina la probabilidad de que la amenaza ocurra con el daño que causaría. El activo es lo que proteges y el impacto, la consecuencia.', ref: ['uc01', 12]},
     {k: 'tf', q: 'Un evento de seguridad siempre es un incidente.', a: false, why: 'El incidente tiene probabilidad significativa de comprometer la actividad.', ref: ['ucimp', 10]},
     {k: 'choice', q: 'Un paciente de una clínica de Albatrel puede ver la historia clínica de otro paciente. ¿Qué propiedad se rompe?', opts: ['Confidencialidad', 'No repudio', 'Disponibilidad', 'Integridad'], a: 0, why: 'Confidencialidad: la información no se pone a disposición de quien no está autorizado.', ref: ['s1', 6]}
   ]},
   {id: 'u4l3', t: 'El lenguaje del riesgo', items: [
     {k: 'order', q: 'Ordena el proceso de gestión del riesgo.', items: ['Análisis del riesgo', 'Evaluación del riesgo', 'Tratamiento del riesgo', 'Riesgo residual'], ref: ['ucimp', 11]},
-    {k: 'match', q: 'Une cada término con su definición.', pairs: [['Riesgo residual', 'El que queda tras el tratamiento'], ['Tratamiento', 'Elegir e implantar medidas'], ['Evaluación', 'Comparar con los criterios'], ['SoA', 'Documento con los controles aplicables']], ref: ['ucimp', 11]},
+    {k: 'match', q: 'Une cada término con su definición.', pairs: [['Riesgo residual', 'El que queda tras el tratamiento'], ['Tratamiento', 'Elegir e implantar medidas'], ['Evaluación', 'Comparar con los criterios'], ['SoA', 'Documento con los controles aplicables']], why: 'Primero se evalúa el riesgo contra los criterios, luego se trata con medidas; lo que queda es el riesgo residual. La SoA recoge qué controles aplican y por qué.', ref: ['ucimp', 11]},
     {k: 'tf', q: 'La seguridad de la información solo protege lo que está en ordenadores.', a: false, why: 'Protege la información en cualquier soporte.', ref: ['uc01', 11]}
   ]}
  ],
@@ -333,7 +333,7 @@ U({id: 'u4', n: 4, t: 'Vocabulario básico de seguridad', icon: 'book-a', mins: 
   {k: 'choice', q: 'El riesgo que queda después de tratarlo es el…', opts: ['Riesgo inherente', 'Riesgo residual', 'Riesgo aceptado'], a: 1, ref: ['ucimp', 11]},
   {k: 'tf', q: 'El impacto es la consecuencia sobre un activo si una amenaza se materializa.', a: true, ref: ['uc01', 11]},
   {k: 'tf', q: 'Las tres dimensiones CIA se pueden separar: basta con proteger una.', a: false, ref: ['s1', 14]},
-  {k: 'choice', q: '¿Qué es la Declaración de aplicabilidad?', opts: ['Un contrato con el cliente', 'Un documento con los controles aplicables al SGSI', 'Una multa del BOE'], a: 1, ref: ['ucimp', 11]},
+  {k: 'choice', q: '¿Qué es la Declaración de aplicabilidad?', opts: ['Un contrato con el cliente que fija el nivel de servicio', 'Un documento con los controles aplicables al SGSI', 'Una multa del BOE'], a: 1, ref: ['ucimp', 11]},
   {k: 'choice', q: 'Un intento fallido de inicio de sesión es…', opts: ['Un incidente grave', 'Un evento de seguridad', 'Un riesgo residual'], a: 1, ref: ['ucimp', 10]}
  ]
 });
@@ -376,23 +376,23 @@ U({id: 'u5', n: 5, t: 'Contexto y partes interesadas', icon: 'compass', mins: 11
  labs: [
   {id: 'u5l1', t: 'Dentro o fuera', items: [
     {k: 'classify', q: 'Clasifica las cuestiones de Albatrel.', buckets: [{t: 'Interna', c: '#5e5ce6'}, {t: 'Externa', c: '#ff9f0a'}], items: [['Sede única con sala técnica', 0], ['Equipo técnico joven', 0], ['Ningún documento de seguridad', 0], ['El contrato público exige el ENS', 1], ['Dependencia del hosting en la nube', 1], ['Olas de calor extremo', 1]]},
-    {k: 'choice', q: 'El contexto externo puede incluir cuestiones del entorno…', opts: ['Legal, tecnológico, competitivo, de mercado, cultural, social y económico', 'Solo legal', 'Solo tecnológico'], a: 0, ref: ['ucnec', 4]},
+    {k: 'choice', q: 'El contexto externo puede incluir cuestiones del entorno…', opts: ['Legal, tecnológico, competitivo, de mercado, cultural, social y económico', 'Solo legal', 'Solo el tecnológico, porque la norma trata únicamente de seguridad de la información'], a: 0, ref: ['ucnec', 4]},
     {k: 'tf', q: 'Basta con analizar el contexto una vez al implantar el SGSI.', a: false, why: 'La norma pide hacer el seguimiento y la revisión de estas cuestiones.', ref: ['ucnec', 4]},
-    {k: 'choice', q: 'Para Albatrel, la oleada de ransomware contra ayuntamientos es…', opts: ['Una cuestión externa que influye en sus prioridades de seguridad', 'Una cuestión interna', 'Algo ajeno al SGSI'], a: 0, why: 'Las amenazas del entorno son cuestiones externas de 4.1 y orientan las prioridades.', ref: ['ucnec', 4]}
+    {k: 'choice', q: 'Para Albatrel, la oleada de ransomware contra ayuntamientos es…', opts: ['Una cuestión externa que influye en sus prioridades de seguridad', 'Una cuestión interna', 'Algo ajeno a su SGSI, porque Albatrel no es un ayuntamiento y no le afecta'], a: 0, why: 'Las amenazas del entorno son cuestiones externas de 4.1 y orientan las prioridades.', ref: ['ucnec', 4]}
   ]},
   {id: 'u5l2', t: 'Quién pide qué', items: [
     {k: 'match', q: 'Une cada parte interesada de Albatrel con su requisito.', pairs: [['Diputación', 'Certificación ENS MEDIA y avisar de incidentes'], ['Clínicas', 'Confidencialidad de los datos de salud'], ['Personal', 'Reglas claras y formación'], ['Aseguradora', 'Controles mínimos de la póliza'], ['Entidad de certificación', 'Evidencias de conformidad']]},
     {k: 'order', q: 'Ordena lo que pide 4.2.', items: ['Determinar las partes interesadas relevantes', 'Determinar sus requisitos relevantes', 'Decidir cuáles se abordan con el SGSI'], ref: ['une', 7]},
-    {k: 'choice', q: 'Los requisitos de las partes interesadas pueden incluir…', opts: ['Requisitos legales, regulatorios y obligaciones contractuales', 'Solo los deseos del cliente', 'Solo requisitos técnicos'], a: 0, ref: ['une', 7]},
+    {k: 'choice', q: 'Los requisitos de las partes interesadas pueden incluir…', opts: ['Requisitos legales, regulatorios y obligaciones contractuales', 'Solo lo que pida el cliente por escrito en la encuesta de satisfacción', 'Solo requisitos técnicos'], a: 0, ref: ['une', 7]},
     {k: 'choice', scenario: 'En la reunión anual de revisión del SGSI de Albatrel nadie trae las quejas que han enviado las clínicas, y el auditor lo señala.', q: '¿Qué apartado echa en falta esa información?', opts: ['4.2', '9.3.2', '5.1', '9.1'], a: 1, why: 'La revisión por la dirección (9.3.2) debe considerar la retroalimentación de las partes interesadas. 4.2 es identificarlas; 9.3 es revisarlas.', ref: ['une', 16]}
   ]}
  ],
  boss: [
   {k: 'choice', q: 'La cláusula 4.1 trata de…', opts: ['Las cuestiones internas y externas', 'La política de seguridad', 'La auditoría interna'], a: 0, ref: ['une', 6]},
   {k: 'tf', q: 'La dependencia del hosting en la nube es una cuestión externa para Albatrel.', a: true},
-  {k: 'choice', q: 'Según 4.2, ¿qué tiene que determinar la organización?', opts: ['Solo quiénes son sus clientes', 'Sus partes interesadas, los requisitos de estas y cuáles abordará el SGSI', 'Solo los requisitos legales'], a: 1, ref: ['une', 7]},
-  {k: 'tf', q: 'La enmienda de 2024 obliga a valorar si el cambio climático es una cuestión pertinente.', a: true},
-  {k: 'choice', q: 'Identificar a las partes interesadas sirve sobre todo para…', opts: ['Conectar el SGSI con la estrategia del negocio', 'Reducir el número de controles', 'Evitar auditorías'], a: 0, ref: ['ucnec', 5]},
+  {k: 'choice', q: 'Según 4.2, ¿qué tiene que determinar la organización?', opts: ['Solo quiénes son sus clientes', 'Sus partes interesadas, los requisitos de estas y cuáles abordará el SGSI', 'Solo los requisitos legales, porque los de clientes y proveedores son asunto de ventas'], a: 1, ref: ['une', 7]},
+  {k: 'tf', q: 'La enmienda de 2024 permite no valorar el cambio climático al analizar el contexto.', a: false},
+  {k: 'choice', q: 'Identificar a las partes interesadas sirve sobre todo para…', opts: ['Conectar el SGSI con la estrategia del negocio', 'Reducir el número de controles', 'Evitar que el auditor pregunte por el contexto de la organización'], a: 0, ref: ['ucnec', 5]},
   {k: 'tf', q: 'El tamaño de la plantilla es una cuestión externa.', a: false, ref: ['ucnec', 4]},
   {k: 'choice', q: '¿Qué hace la organización con la información de contexto y partes interesadas?', opts: ['Hacer su seguimiento y revisarla', 'Archivarla para siempre sin tocarla', 'Enviarla al BOE'], a: 0, ref: ['ucnec', 4]},
   {k: 'tf', q: 'La alta dirección debe participar en decidir qué partes interesadas se incorporan.', a: true, ref: ['ucnec', 6]}
@@ -437,9 +437,9 @@ U({id: 'u6', n: 6, t: 'Alcance y sistema de gestión', icon: 'target', mins: 10,
  labs: [
   {id: 'u6l1', t: 'Dibujar la frontera', items: [
     {k: 'order', q: 'Ordena lo que considera 4.3 según su letra.', items: ['Cuestiones internas y externas (4.1)', 'Requisitos de las partes interesadas (4.2)', 'Interfaces y dependencias con otras organizaciones'], ref: ['une', 7]},
-    {k: 'tf', q: 'El alcance del SGSI debe estar disponible como información documentada.', a: true, ref: ['une', 7]},
-    {k: 'choice', q: '¿Cuál es un beneficio de un alcance bien definido?', opts: ['Mejor posicionamiento en ofertas y licitaciones', 'No tener que hacer auditorías', 'Poder excluir cláusulas'], a: 0, ref: ['ucnec', 6]},
-    {k: 'choice', scenario: 'Albatrel administra en remoto los equipos de un ayuntamiento, que son propiedad del ayuntamiento.', q: '¿Cómo lo trata su alcance?', opts: ['Incluye las actividades y accesos de Albatrel sobre ellos, no su titularidad', 'Los excluye por completo', 'Los incluye como si fueran propios'], a: 0, ref: ['une', 7]}
+    {k: 'tf', q: 'El alcance del SGSI puede quedarse en un acuerdo verbal si todos lo conocen.', a: false, ref: ['une', 7]},
+    {k: 'choice', q: '¿Cuál es un beneficio de un alcance bien definido?', opts: ['Mejor posicionamiento en ofertas y licitaciones', 'No tener que hacer auditorías', 'Poder excluir las cláusulas que resulten difíciles de cumplir'], a: 0, ref: ['ucnec', 6]},
+    {k: 'choice', scenario: 'Albatrel administra en remoto los equipos de un ayuntamiento, que son propiedad del ayuntamiento.', q: '¿Cómo lo trata su alcance?', opts: ['Incluye las actividades y accesos de Albatrel sobre ellos, no su titularidad', 'Los excluye por completo', 'Los incluye como si fueran propios, porque quien administra un equipo es su dueño'], a: 0, ref: ['une', 7]}
   ]},
   {id: 'u6l2', t: 'Se puede o no se puede', items: [
     {k: 'classify', q: '¿Se puede excluir?', buckets: [{t: 'Se puede (con justificación)', c: '#34c759'}, {t: 'No se puede', c: '#ff3b30'}], items: [['Control 7.1 Perímetros físicos (empresa 100 % en remoto)', 0], ['Control 8.30 Desarrollo externalizado (no se externaliza)', 0], ['Cláusula 5.3 Roles', 1], ['Cláusula 7.5 Información documentada', 1], ['Cláusula 9.2 Auditoría interna', 1]], ref: ['une', 6]},
@@ -452,7 +452,7 @@ U({id: 'u6', n: 6, t: 'Alcance y sistema de gestión', icon: 'target', mins: 10,
   {k: 'tf', q: 'Se acepta excluir requisitos de los capítulos 4 a 10 si se justifica.', a: false, ref: ['une', 6]},
   {k: 'choice', q: '¿Qué apartado pide el SGSI «con los procesos necesarios y sus interacciones»?', opts: ['4.4', '4.1', '5.3'], a: 0, ref: ['une', 7]},
   {k: 'tf', q: 'Las interfaces con proveedores (como la nube) hay que considerarlas al fijar el alcance.', a: true, ref: ['une', 7]},
-  {k: 'choice', q: '¿Dónde se justifica que un control del Anexo A no aplica?', opts: ['En la Declaración de Aplicabilidad', 'En el contrato laboral', 'En el BOE'], a: 0, ref: ['une', 10]},
+  {k: 'choice', q: '¿Dónde se justifica que un control del Anexo A no aplica?', opts: ['En la Declaración de Aplicabilidad', 'En el contrato laboral del Responsable de Seguridad', 'En el BOE'], a: 0, ref: ['une', 10]},
   {k: 'tf', q: 'El alcance propuesto para Albatrel incluye el servicio de historia clínica en la nube.', a: true},
   {k: 'choice', q: 'La intención de 4.3 es que el alcance se conozca…', opts: ['Sin ambigüedades', 'Solo por la dirección', 'Solo tras la certificación'], a: 0, ref: ['ucnec', 6]}
  ]
@@ -500,20 +500,20 @@ U({id: 'u7', n: 7, t: 'Liderazgo y política', icon: 'crown', mins: 11, clauses:
   ]},
   {id: 'u7l2', t: 'La política', items: [
     {k: 'classify', q: '¿Qué debe incluir o cumplir la política (5.2)?', buckets: [{t: 'Lo exige 5.2', c: '#5e5ce6'}, {t: 'No lo exige', c: '#8e8e93'}], items: [['Adecuada al propósito de la organización', 0], ['Compromiso de cumplir requisitos', 0], ['Compromiso de mejora continua', 0], ['Estar documentada y comunicada', 0], ['La marca del antivirus', 1], ['Las contraseñas del administrador', 1]], ref: ['une', 8]},
-    {k: 'choice', q: '¿Quién aprobará la política de Albatrel?', opts: ['La Gerencia, a propuesta del Comité de Seguridad', 'El jefe de sistemas', 'Cada empleado'], a: 0, ref: ['une', 8]},
+    {k: 'choice', q: '¿Quién aprobará la política de Albatrel?', opts: ['La Gerencia, a propuesta del Comité de Seguridad', 'El jefe de sistemas, que es quien mejor conoce los equipos', 'Cada empleado'], a: 0, ref: ['une', 8]},
     {k: 'match', q: 'Une cada pieza con lo que es.', pairs: [['Cláusula 5.2', 'Política del SGSI firmada por la dirección'], ['Control A.5.1', 'Política general y políticas temáticas'], ['Cláusula 6.2', 'Objetivos medibles de seguridad']], ref: ['une', 8]},
     {k: 'tf', q: 'La política debe estar disponible para las partes interesadas, según sea apropiado.', a: true, ref: ['une', 8]}
   ]}
  ],
  boss: [
   {k: 'choice', q: '¿Qué cláusula trata del liderazgo y compromiso?', opts: ['5.1', '4.1', '7.3'], a: 0, ref: ['une', 7]},
-  {k: 'tf', q: 'La política y los objetivos deben ser compatibles con la dirección estratégica.', a: true, ref: ['une', 7]},
-  {k: 'choice', q: 'Dos compromisos que siempre debe incluir la política:', opts: ['Cumplir requisitos y mejora continua', 'Reducir costes y contratar', 'Comprar software y formar'], a: 0, ref: ['une', 8]},
+  {k: 'tf', q: 'La política y los objetivos se definen al margen de la dirección estratégica.', a: false, ref: ['une', 7]},
+  {k: 'choice', q: 'Dos compromisos que siempre debe incluir la política:', opts: ['Cumplir requisitos y mejora continua', 'Reducir costes y contratar', 'Renovar el software y contratar personal cada año'], a: 0, ref: ['une', 8]},
   {k: 'tf', q: 'La alta dirección será auditada para evidenciar su liderazgo.', a: true, ref: ['ucnec', 13]},
-  {k: 'choice', q: 'Integrar los requisitos del SGSI en los procesos de la organización es…', opts: ['Una obligación de la alta dirección (5.1 b)', 'Opcional', 'Tarea exclusiva de TI'], a: 0, ref: ['une', 7]},
+  {k: 'choice', q: 'Integrar los requisitos del SGSI en los procesos de la organización es…', opts: ['Una obligación de la alta dirección (5.1 b)', 'Opcional', 'Una tarea exclusiva del departamento de informática'], a: 0, ref: ['une', 7]},
   {k: 'tf', q: 'La política de seguridad no necesita comunicarse dentro de la organización.', a: false, ref: ['une', 8]},
   {k: 'choice', q: 'En la pirámide documental, la política es un documento de…', opts: ['Primer nivel', 'Tercer nivel', 'Registro'], a: 0, ref: ['pol', 1]},
-  {k: 'choice', q: 'Un SGSI da beneficios…', opts: ['A lo largo del tiempo, con esfuerzo continuado', 'Inmediatos', 'Solo el día de la certificación'], a: 0, ref: ['ucnec', 10]}
+  {k: 'choice', q: 'Un SGSI da beneficios…', opts: ['A lo largo del tiempo, con esfuerzo continuado', 'Inmediatos', 'Solo el día en que se obtiene el certificado, y después ya no'], a: 0, ref: ['ucnec', 10]}
  ]
 });
 
@@ -531,7 +531,7 @@ U({id: 'u8', n: 8, t: 'Roles, responsabilidades y autoridades', icon: 'users', m
     {ul: [['GER', '<b>Gerencia</b>: aprueba la política, nombra los roles, preside el Comité y hace la revisión por la dirección.'], ['CS', '<b>Comité de Seguridad</b>: gerente, responsables de seguridad y de sistemas, responsable de clínicas y DPD. Aprueba normativas y resuelve conflictos.'], ['RSEG', '<b>Responsable de Seguridad</b>: dueño del SGSI, riesgos, SoA, incidentes y métricas. Reporta a la Gerencia.'], ['RSIS', '<b>Responsable del Sistema</b> (jefe de sistemas): opera las medidas técnicas.'], ['DPD', '<b>Delegado de Protección de Datos</b>, externo.']]}],
    case: 'El Responsable de Seguridad y el del Sistema serán personas distintas, sin depender uno del otro: quien vigila no depende de quien opera. Es lo que pide el ENS y una buena práctica en cualquier SGSI.',
    refs: [['pol', 1]]},
-  {check: true, k: 'choice', q: '¿Por qué el Responsable de Seguridad no depende del Responsable del Sistema?', opts: ['Para que quien supervisa sea independiente de quien opera', 'Porque cobra más', 'Porque lo exige el RGPD'], a: 0, ref: ['pol', 1]},
+  {check: true, k: 'choice', q: '¿Por qué el Responsable de Seguridad no depende del Responsable del Sistema?', opts: ['Para que quien supervisa sea independiente de quien opera', 'Porque cobra más', 'Porque el RGPD prohíbe que compartan departamento o presupuesto'], a: 0, ref: ['pol', 1]},
   {k: 'Herramienta', t: 'La matriz RACI', body: [
     {ul: [['R', '<b>Realiza</b> la tarea.'], ['A', '<b>Aprueba</b> o rinde cuentas (solo uno por tarea).'], ['C', 'Es <b>consultado</b> antes.'], ['I', 'Es <b>informado</b> después.']]},
     'Ejemplo para Albatrel: aprobar la política → **A** Gerencia, **R** Comité, **C** RSEG; aceptar un riesgo residual alto → **A** Gerencia.'],
@@ -552,18 +552,18 @@ U({id: 'u8', n: 8, t: 'Roles, responsabilidades y autoridades', icon: 'users', m
   {id: 'u8l1', t: 'Quién hace qué', items: [
     {k: 'match', q: 'Une cada rol de Albatrel con su función principal.', pairs: [['Gerencia', 'Aprueba la política y hace la revisión por la dirección'], ['Comité de Seguridad', 'Aprueba normativas y resuelve conflictos'], ['Responsable de Seguridad', 'Dueño del SGSI, riesgos y SoA'], ['Responsable del Sistema', 'Opera las medidas técnicas']]},
     {k: 'order', q: 'Pon en orden de nivel los documentos (de más general a más concreto).', items: ['Política (POL)', 'Normativas (NOR)', 'Procedimientos e instrucciones técnicas (PRO/IT)', 'Registros (REG)'], ref: ['pol', 1]},
-    {k: 'choice', q: '¿Qué dos responsabilidades exige asignar 5.3 como mínimo?', opts: ['Asegurar la conformidad del SGSI e informar a la dirección de su comportamiento', 'Comprar licencias y contratar personal', 'Auditar a proveedores y hacer copias'], a: 0, ref: ['une', 8]}
+    {k: 'choice', q: '¿Qué dos responsabilidades exige asignar 5.3 como mínimo?', opts: ['Asegurar la conformidad del SGSI e informar a la dirección de su comportamiento', 'Comprar licencias y contratar personal', 'Auditar a los proveedores cada trimestre y comprobar las copias de seguridad del servidor'], a: 0, ref: ['une', 8]}
   ]},
   {id: 'u8l2', t: 'RACI y segregación', items: [
     {k: 'match', q: 'Une cada letra RACI con su significado.', pairs: [['R', 'Realiza la tarea'], ['A', 'Aprueba o rinde cuentas'], ['C', 'Consultado antes'], ['I', 'Informado después']]},
-    {k: 'choice', scenario: 'En una pyme, la misma persona pide un alta de administrador, la aprueba y la ejecuta.', q: '¿Qué principio se incumple?', opts: ['Segregación de funciones (control 5.3)', 'Clasificación de la información', 'Mantenimiento de equipos'], a: 0, ref: ['pol', 1]},
+    {k: 'choice', scenario: 'En una pyme, la misma persona pide un alta de administrador, la aprueba y la ejecuta.', q: '¿Qué principio se incumple?', opts: ['Segregación de funciones (control 5.3)', 'Clasificación de la información (control 5.12)', 'Mantenimiento de equipos'], a: 0, ref: ['pol', 1]},
     {k: 'tf', q: 'Si la empresa es pequeña, puede usar controles compensatorios documentados en vez de separar funciones.', a: true, ref: ['pol', 1]},
     {k: 'choice', q: 'En la RACI de Albatrel, ¿quién aprueba aceptar un riesgo residual alto?', opts: ['La Gerencia', 'Los usuarios', 'El Responsable del Sistema'], a: 0}
   ]}
  ],
  boss: [
   {k: 'choice', q: 'La cláusula 5.3 trata de…', opts: ['Roles, responsabilidades y autoridades', 'La política', 'El alcance'], a: 0, ref: ['une', 8]},
-  {k: 'tf', q: 'Las responsabilidades de seguridad deben asignarse y comunicarse.', a: true, ref: ['une', 8]},
+  {k: 'tf', q: 'Basta con asignar las responsabilidades de seguridad: comunicarlas es opcional.', a: false, ref: ['une', 8]},
   {k: 'choice', q: 'Excluir la cláusula 5.3 en una auditoría supone…', opts: ['Una no conformidad', 'Una buena práctica', 'Nada'], a: 0, ref: ['une', 6]},
   {k: 'tf', q: 'En Albatrel, el Responsable de Seguridad reporta directamente a la Gerencia.', a: true},
   {k: 'choice', q: 'En RACI, la «C» significa…', opts: ['Consultado', 'Controlado', 'Comunicado después'], a: 0},

@@ -33,8 +33,8 @@
     s.innerHTML = (window.ICONS || {})[name] || (window.ICONS || {})['circle-help'] || '';
     return s;
   }
-  /* **negrita** y <b> en textos de contenido (contenido propio, no de terceros) */
-  const rich = (t) => String(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  /* **negrita** y <b> en textos de contenido. Cualquier otra etiqueta se escapa: nada que no sea negrita llega al DOM */
+  const rich = (t) => String(t).replace(/&(?!\w+;|#\d+;)/g, '&amp;').replace(/</g, '&lt;').replace(/&lt;(\/?)(b|i|em|strong|br|code|kbd|small)>/g, '<$1$2>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
   /* ── Avisos apilados ── */
   let toaster, toasts = [];
@@ -67,6 +67,26 @@
     // Pausa mientras el ratón está encima (como Sonner)
     toaster.addEventListener('mouseenter', () => { clearTimeout(timer); left -= Date.now() - start; });
     toaster.addEventListener('mouseleave', () => { start = Date.now(); timer = setTimeout(kill, Math.max(left, 800)); });
+  }
+
+  /* ── Diálogos: mientras hay uno abierto, el resto de la página queda inerte (ni foco, ni clic, ni lector) ── */
+  const modals = [];
+  function modal(el, close) {
+    const last = document.activeElement;
+    const off = [...document.body.children].filter(x => x !== el && !x.inert && !x.matches('script,.toaster,.confetti'));
+    off.forEach(x => { x.inert = true; });
+    const m = {el, close}; modals.push(m);
+    return () => {
+      const i = modals.indexOf(m); if (i < 0) return; modals.splice(i, 1);
+      off.forEach(x => { x.inert = false; });
+      if (last && last.isConnected && last !== document.body) last.focus({preventScroll: true});
+    };
+  }
+  const modalOpen = () => modals.length > 0;
+  /* Al cambiar de pantalla se cierra todo lo que flota */
+  function closeAll() {
+    while (modals.length) { const m = modals[modals.length - 1]; m.close(true); if (modals[modals.length - 1] === m) modals.pop(); }
+    document.querySelectorAll('.drawer,.menu').forEach(e => e.remove());
   }
 
   /* ── Hoja inferior arrastrable (respuesta de los ejercicios) ── */
@@ -108,23 +128,25 @@
 
   /* ── Panel lateral (escritorio) / hoja (móvil) con fondo ── */
   function panel(build) {
-    const wrap = h('div.sheet-wrap', {role: 'dialog', 'aria-modal': 'true'});
-    const close = () => {
+    const wrap = h('div.sheet-wrap', {role: 'dialog', 'aria-modal': 'true', tabindex: '-1'});
+    let release = () => {};
+    const close = (now) => {
       if (wrap.classList.contains('closing')) return;
       wrap.classList.add('closing');
       document.removeEventListener('keydown', onKey);
-      setTimeout(() => wrap.remove(), RM() ? 10 : 420);
-      last && last.focus && last.focus();
+      release();
+      setTimeout(() => wrap.remove(), RM() || now === true ? 0 : 420);
     };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const last = document.activeElement;
-    const scrim = h('div.scrim', {onclick: close});
-    const box = h('div.panel', build(close));
-    wrap.append(scrim, box); document.body.append(wrap);
+    const onKey = (e) => { if (e.key === 'Escape' && modals.length && modals[modals.length - 1].el === wrap) { e.stopPropagation(); close(); } };
+    const box = h('div.panel', build(() => close()));
+    const t = box.querySelector('h2'); if (t) { t.id = t.id || 'dlg-' + (++uid); wrap.setAttribute('aria-labelledby', t.id); }
+    wrap.append(h('div.scrim', {onclick: () => close()}), box); document.body.append(wrap);
+    release = modal(wrap, close);
     document.addEventListener('keydown', onKey);
-    setTimeout(() => { const f = box.querySelector('button,a,input'); f && f.focus({preventScroll: true}); }, 60);
-    return {close, el: wrap};
+    const f = box.querySelector('.panel-f .btn, .panel-h button, button, a, input'); (f || wrap).focus({preventScroll: true});
+    return {close: () => close(), el: wrap};
   }
+  let uid = 0;
 
   /* ── Menú que crece desde su botón ── */
   function menu(anchor, items) {
@@ -142,22 +164,16 @@
       el.classList.add('out'); setTimeout(() => el.remove(), 130);
       document.removeEventListener('pointerdown', close, true); document.removeEventListener('keydown', esc);
     };
-    const esc = (e) => { if (e.key === 'Escape') close(); };
+    const esc = (e) => { if (e.key === 'Escape') { close(); anchor.focus({preventScroll: true}); } };
+    const mis = () => [...el.querySelectorAll('.menu-i:not(:disabled)')];
+    el.addEventListener('keydown', (e) => {
+      const l = mis(), i = l.indexOf(document.activeElement), to = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: l.length - 1}[e.key];
+      if (to != null && l.length) { e.preventDefault(); l[(to + l.length) % l.length].focus(); }
+      if (e.key === 'Tab') close();
+    });
+    if (mis()[0]) mis()[0].focus({preventScroll: true});
     setTimeout(() => { document.addEventListener('pointerdown', close, true); document.addEventListener('keydown', esc); });
     return close;
-  }
-
-  /* ── Pastilla deslizante (pestañas y segmentos): FLIP con transform ── */
-  function pill(container, activeSel, instant) {
-    let p = container.querySelector(':scope > .tab-pill');
-    if (!p) { p = h('span.tab-pill', {'aria-hidden': 'true'}); container.prepend(p); instant = true; }
-    const a = container.querySelector(activeSel);
-    if (!a) { p.style.opacity = 0; return; }
-    p.style.opacity = 1;
-    if (instant) p.classList.add('instant');
-    p.style.setProperty('--x', a.offsetLeft + 'px');
-    p.style.setProperty('--w', a.offsetWidth + 'px');
-    if (instant) requestAnimationFrame(() => p.classList.remove('instant'));
   }
 
   /* ── Número que rueda ── */
@@ -198,7 +214,7 @@
     const sw = size * .1, gap = sw * 1.15;
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`); svg.setAttribute('aria-hidden', 'true');
     values.forEach((v, i) => {
       const r = size / 2 - sw / 2 - i * gap, C = 2 * Math.PI * r;
       const bg = document.createElementNS(ns, 'circle');
@@ -287,5 +303,5 @@
       mo.observe(document.body, {childList: true});
     });
   }
-  window.UI = {h, icon, rich, toast, drawer, panel, menu, pill, ticker, holdButton, rings, confetti, xpFloat, transition, beep, RM, ask};
+  window.UI = {h, icon, rich, toast, drawer, panel, menu, modal, modalOpen, closeAll, ticker, holdButton, rings, confetti, xpFloat, transition, beep, RM, ask};
 })();

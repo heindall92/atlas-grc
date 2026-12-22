@@ -97,7 +97,7 @@ D({id: 'pol', code: 'POL-01', t: 'Política de seguridad de la información', lv
   {h: '7. Revisión y difusión', p: ['Se revisa al menos una vez al año y siempre que haya cambios importantes. Se comunica a todo el personal al incorporarse y está disponible para las partes interesadas que la soliciten.']}
  ],
  build: [
-  {sec: 0, ex: {k: 'choice', q: '¿Con qué debe empezar la política de Albatrel?', opts: ['Con para qué existe y qué protege la empresa', 'Con la configuración del cortafuegos', 'Con la lista de contraseñas'], a: 0, why: 'La política debe ser adecuada al propósito de la organización (5.2 a).', ref: ['une', 8]}},
+  {sec: 0, ex: {k: 'choice', q: '¿Con qué debe empezar la política de Albatrel?', opts: ['Con para qué existe y qué protege la empresa', 'Con la configuración del cortafuegos', 'Con la lista de contraseñas y quién puede usarlas'], a: 0, why: 'La política debe ser adecuada al propósito de la organización (5.2 a).', ref: ['une', 8]}},
   {sec: 2, ex: {k: 'classify', q: '¿Qué compromisos no pueden faltar según 5.2?', buckets: [{t: 'Obligatorio', c: '#5e5ce6'}, {t: 'Opcional', c: '#8e8e93'}], items: [['Cumplir los requisitos aplicables', 0], ['Mejorar de forma continua el SGSI', 0], ['Comprar un antivirus concreto', 1], ['Prohibir el teletrabajo', 1]], ref: ['une', 8]}},
   {sec: 3, ex: {k: 'tf', q: 'La política puede incluir los objetivos o un marco para fijarlos en otro documento.', a: true, why: '5.2 b): objetivos o un marco de referencia para establecerlos.', ref: ['une', 8]}},
   {sec: 6, ex: {k: 'choice', q: '¿Quién aprueba la política?', opts: ['La Gerencia (alta dirección)', 'El técnico de sistemas', 'El proveedor de hosting'], a: 0, why: '5.2: la establece la alta dirección.', ref: ['une', 8]}}
@@ -116,7 +116,7 @@ D({id: 'ctx', code: 'DOC-01', t: 'Contexto, partes interesadas y alcance del SGS
   {sec: 0, ex: {k: 'classify', q: 'Clasifica estas cuestiones de Albatrel.', buckets: [{t: 'Externa', c: '#ff9f0a'}, {t: 'Interna', c: '#5e5ce6'}], items: [['El contrato exige el ENS', 0], ['Ransomware contra ayuntamientos', 0], ['Teletrabajo dos días', 1], ['Equipo técnico joven', 1]], ref: ['une', 6]}},
   {sec: 2, ex: {k: 'tf', q: 'En la versión 2022 hay que indicar qué requisitos de las partes interesadas se abordan con el SGSI.', a: true, why: '4.2 c).', ref: ['une', 7]}},
   {sec: 3, ex: {k: 'order', q: 'Ordena lo que hay que considerar para fijar el alcance (4.3).', items: ['Cuestiones internas y externas (4.1)', 'Requisitos de las partes interesadas (4.2)', 'Interfaces y dependencias con otras organizaciones'], ref: ['une', 7]}},
-  {sec: 4, ex: {k: 'choice', q: 'Los equipos de un ayuntamiento que Albatrel administra en remoto…', opts: ['Quedan fuera; entran los accesos de Albatrel a ellos', 'Entran como si fueran propios', 'No hay que mencionarlos'], a: 0, ref: ['une', 7]}}
+  {sec: 4, ex: {k: 'choice', q: 'Los equipos de un ayuntamiento que Albatrel administra en remoto…', opts: ['Quedan fuera; entran los accesos de Albatrel a ellos', 'Entran como si fueran propios', 'No hay que mencionarlos, porque pertenecen al ayuntamiento'], a: 0, ref: ['une', 7]}}
  ]}),
 
 D({id: 'org', code: 'ORG-01', t: 'Organización de la seguridad: roles y responsabilidades', lvl: 'DOC', icon: 'users', cl: ['5.3'], ctl: ['5.2', '5.3', '5.4'], owner: 'Responsable de Seguridad', appr: 'Gerencia',
@@ -161,7 +161,7 @@ D({id: 'soa', code: 'SOA-01', t: 'Declaración de Aplicabilidad', lvl: 'REG', ic
  body: [{h: '1. Controles del Anexo A', p: ['Tabla generada a partir del registro de riesgos.']}],
  build: [
   {sec: 0, ex: {k: 'classify', q: '¿Qué debe recoger la SoA según 6.1.3 d)?', buckets: [{t: 'Sí', c: '#5e5ce6'}, {t: 'No', c: '#8e8e93'}], items: [['Los controles necesarios', 0], ['Por qué se incluyen', 0], ['Si están implantados', 0], ['Por qué se excluye alguno', 0], ['El precio de cada control', 1]], ref: ['une', 10]}},
-  {sec: 0, ex: {k: 'choice', q: 'Albatrel no externaliza desarrollo. ¿Qué hace con el control 8.30?', opts: ['Lo declara no aplicable y lo justifica', 'Lo borra de la SoA', 'Lo marca como implantado'], a: 0, why: 'Toda exclusión se justifica en la SoA.', ref: ['une', 10]}},
+  {sec: 0, ex: {k: 'choice', q: 'Albatrel no externaliza desarrollo. ¿Qué hace con el control 8.30?', opts: ['Lo declara no aplicable y lo justifica', 'Lo borra de la SoA para que no aparezca', 'Lo marca como implantado'], a: 0, why: 'Toda exclusión se justifica en la SoA.', ref: ['une', 10]}},
   {sec: 0, ex: {k: 'tf', q: 'La justificación de un control puede ser el riesgo que trata (por ejemplo, «Trata R-02»).', a: true}}
  ]}),
 
@@ -221,7 +221,7 @@ D({id: 'ncop', code: 'NOR-02', t: 'Normativa de copias de seguridad', lvl: 'NOR'
   {h: '4. Pruebas de restauración', p: ['Cada mes se restaura una copia en un entorno aislado y se deja registro del resultado (objetivo de OBJ-01).']}
  ],
  build: [
-  {sec: 1, ex: {k: 'choice', q: 'En la regla 3-2-1, ¿qué significa el «1»?', opts: ['Una copia fuera de línea o fuera de la sede', 'Una copia al año', 'Un único soporte'], a: 0}},
+  {sec: 1, ex: {k: 'choice', q: 'En la regla 3-2-1, ¿qué significa el «1»?', opts: ['Una copia fuera de línea o fuera de la sede', 'Una copia al año', 'Un único soporte donde guardar todas las copias'], a: 0}},
   {sec: 3, ex: {k: 'tf', q: 'Hacer copias sin probar que se pueden restaurar cumple el control 8.13.', a: false, why: 'El control pide que las copias permitan recuperar la información: hay que probarlas.'}}
  ]}),
 

@@ -560,6 +560,7 @@ export function mount(host, st, opts = {}) {
   document.addEventListener('visibilitychange', onVis);
   function onVis() { if (!document.hidden && visible && !raf && alive && !still) { clock.getDelta(); raf = requestAnimationFrame(loop); } }
   function renderStill() {
+    if (!alive) return;   // tras cerrar la escena no hay contexto WebGL que pintar
     // Foto fija; con opts.loop.p (0..1) se dibuja un fotograma de un bucle perfecto (cabecera del README)
     const lp = opts.loop ? opts.loop.p : null;
     controls.update();
@@ -570,7 +571,7 @@ export function mount(host, st, opts = {}) {
     M.blinks.forEach(m => { m.emissiveIntensity = lp != null && Math.sin(lp * Math.PI * 12) > .3 ? 2.5 : .3; });
     renderer.render(scene, camera);
   }
-  if (still) { renderStill(); new ResizeObserver(() => { frame(); renderStill(); }).observe(host); host.dataset.ready = '1'; }
+  if (still) { renderStill(); const so = new ResizeObserver(() => { if (!alive) { so.disconnect(); return; } frame(); renderStill(); }); so.observe(host); host.dataset.ready = '1'; }
   else raf = requestAnimationFrame(loop);
 
   function dispose() {

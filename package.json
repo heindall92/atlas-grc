@@ -1,0 +1,8 @@
+{
+  "name": "atlas-grc-tests",
+  "private": true,
+  "description": "Solo para las pruebas: la app no necesita nada de esto",
+  "type": "module",
+  "scripts": { "test": "node --test tests/unit.mjs && node tests/e2e.mjs", "unit": "node --test tests/unit.mjs", "e2e": "node tests/e2e.mjs" },
+  "devDependencies": { "axe-core": "4.14.1", "playwright": "1.63.0" }
+}
