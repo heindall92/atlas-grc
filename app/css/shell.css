@@ -133,3 +133,6 @@ h1:focus{outline:none}
 .result p.muted{margin:0}.ex-k+.scenario{margin-top:10px}
 /* Tercer color de la portada: el azul solo casa con los acentos fríos */
 [data-skin="carmesi"],[data-skin="coral"]{--hero-3:#6d1a5e}[data-skin="verde"]{--hero-3:#0a6e7e}
+/* En el móvil la leyenda de la ciudad pone icono y número arriba y el nombre debajo: cabe con cualquier letra */
+.city-legend>*{min-width:0;align-content:start}
+@media (max-width:760px){.city-legend .cl-h{flex-wrap:wrap}.city-legend .cl-h span:not(.cl-i){order:3;flex-basis:100%}.city-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}

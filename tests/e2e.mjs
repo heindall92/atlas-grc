@@ -69,6 +69,12 @@ prueba('acentos: los seis cumplen contraste en claro y oscuro', async () => {
   } })); assert.deepEqual(mal, []);
 });
 
+prueba('letra ancha: en el móvil nada se sale aunque el sistema use otra fuente', async () => {
+  const p = await abrir({q: '?demo&captura', w: 390, estado: null}), mal = []; await p.addStyleTag({content: '*{letter-spacing:.055em!important}'});
+  for (const r of RUTAS) { await ir(p, r, r === 'ciudad' ? 1200 : 80); const s = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (s > 0) mal.push(`${r}: ${s}px`); }
+  assert.deepEqual(mal, []);
+});
+
 /* ── Preferencias ── */
 prueba('el tema, el acento y el idioma se recuerdan sin parpadeo', async () => {
   const p = await abrir({q: '?captura#/perfil'});
@@ -133,7 +139,7 @@ prueba('buscador: el número exacto va primero y abre su ficha', async () => {
   for (const [q, b, r] of [['4.1', '4.1', /clausulas\/4\.1$/], ['6.1', '6.1', /controles\/6\.1$/], ['8.13', '8.13', /controles\/8\.13$/], ['clausula', null, null]]) {
     await p.keyboard.press('Control+k'); assert.equal(await foco(), 'combobox'); await p.keyboard.type(q); await p.waitForSelector('.psearch-i');
     if (!r) { await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); assert.equal(await p.locator('.psearch').count(), 0); continue; }
-    await p.keyboard.press('Enter'); await p.waitForFunction(x => new RegExp(x).test(location.hash), r.source); assert.equal(await p.locator('.big-n').first().innerText(), b); await p.keyboard.press('Escape');
+    await p.keyboard.press('Enter'); await p.waitForFunction(x => new RegExp(x).test(location.hash), r.source); await p.locator('.big-n', {hasText: new RegExp('^' + b.replace('.', '\\.') + '$')}).waitFor(); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.panel'));
   }
   await p.keyboard.press('/'); await p.keyboard.type('zzzz'); await p.getByText('Nada coincide').waitFor(); assert.deepEqual(p.errores, []);
 });
