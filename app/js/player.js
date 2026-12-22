@@ -54,9 +54,11 @@
       s.refs && s.refs.length ? h('div.refs.slide-refs', s.refs.map(r => App.refChip(r))) : null);
   }
 
+  const whyOf = (item) => item.why || (App.T().why || {})[item.q] || '';
+
   /* Contenido de la hoja de respuesta */
   function feedback(ok, item, api, onNext, opts = {}) {
-    const why = item.why || (App.T().why || {})[item.q] || '';
+    const why = whyOf(item);
     // La explicación va dentro de la tarjeta, plegada: se despliega con el botón
     const exp = (why || item.ref) ? h('button.ref.cite.why-btn', {type: 'button', 'aria-expanded': 'false'}, icon('lightbulb'), 'Ver la explicación', icon('chevron-down')) : null;
     if (exp) exp.onclick = (e) => {
@@ -81,7 +83,7 @@
     const main = document.getElementById('main');
     document.body.classList.add('focus');
     const steps = cfg.steps;
-    let i = 0, lives = 3, combo = 0, score = 0, graded = 0, results = [], dir = 1, sheet = null, cur = null, timerId = null, tLeft = 30, finished = false;
+    let i = 0, lives = 3, combo = 0, score = 0, graded = 0, results = [], dir = 1, sheet = null, cur = null, timerId = null, tLeft = 30, tEnd = 0, finished = false;
 
     const bar = h('div.bar', h('i'));
     const livesEl = cfg.mode === 'boss' ? h('div.lives', [0, 1, 2].map(() => icon('heart'))) : null;
@@ -95,7 +97,7 @@
     const exit = h('button.ib.press', {type: 'button', 'aria-label': 'Salir', onclick: () => leave()}, icon('x'));
     const view = h('div.player',
       h('div.p-top', exit, bar, livesEl, timerEl, comboEl),
-      h('div.p-title', cfg.title), stage, foot);
+      h('h1.p-title', cfg.title), stage, foot);
     main.textContent = ''; main.append(view);
     scrollTo(0, 0);
 
@@ -146,8 +148,8 @@
       return s;
     }
     function startTimer() {
-      clearInterval(timerId); tLeft = 30; paintTimer();
-      timerId = setInterval(() => { tLeft--; paintTimer(); if (tLeft <= 0) { clearInterval(timerId); grade(true); } }, 1000);
+      clearInterval(timerId); tLeft = 30; tEnd = Date.now() + 30000; paintTimer();
+      timerId = setInterval(() => { tLeft = Math.ceil((tEnd - Date.now()) / 1000); paintTimer(); if (tLeft <= 0) { clearInterval(timerId); grade(true); } }, 250);
     }
     function paintTimer() {
       if (!timerEl) return;
@@ -172,7 +174,7 @@
         Store.addXP(xp); xpFloat(footBtn, xp); beep('ok');
       } else {
         combo = 0; beep('ko');
-        if (cfg.mode !== 'lesson' && cfg.mode !== 'review') Store.addMistake(cfg.keyOf(item), item, cfg.title);
+        if (cfg.mode !== 'lesson' && cfg.mode !== 'review') Store.addMistake(item.id);
         if (cfg.mode === 'boss') { lives--; paintLives(); }
       }
       if (cfg.onGrade) cfg.onGrade(item, r.ok);
@@ -217,13 +219,13 @@
           res.retry ? h('button.btn.press', {type: 'button', onclick: res.retry}, icon('rotate-ccw'), 'Repetir') : null,
           h('a.btn.primary.press', {href: res.next || cfg.backHref || '#/'}, res.nextLabel || 'Continuar', icon('arrow-right'))),
         wrong.length ? h('div.review', h('h3', {style: {marginTop: '10px'}}, 'Para repasar'),
-          wrong.map(r => h('div.rv', h('b', {html: rich(r.item.q)}), h('small', h('span.ok', icon('check')), ' ', App.withTitle(Ex.render(r.item).answerText), r.item.why ? ' — ' + r.item.why : '')))) : null);
+          wrong.map(r => h('div.rv', r.item.scenario ? h('p.rv-sc', {html: rich(r.item.scenario)}) : null, h('b', {html: rich(r.item.q)}), h('small', h('span.ok', icon('check')), ' ', App.withTitle(Ex.render(r.item).answerText)), whyOf(r.item) ? h('small', whyOf(r.item)) : null))) : null);
       if (res.confetti) setTimeout(() => confetti(), 200);
       return v;
     }
 
     function onKey(e) {
-      if (e.target.matches('input,textarea')) return;
+      if (e.target.matches('input,textarea') || UI.modalOpen()) return;
       if (e.key === 'Enter') {
         if (sheet) { e.preventDefault(); next(); return; }
         const ae = document.activeElement;
@@ -240,89 +242,111 @@
     show();
   }
 
-  /* ── Simulacro de examen (tipo CertiProf) ── */
-  function exam(cfg) {
-    // cfg: {qs:[item], minutes, pass, title}
+  /* ── Simulacro de examen (tipo CertiProf) ──
+     El intento se guarda en cada respuesta (Store.setDraft): recargar o salir por error no lo pierde. El reloj va
+     por hora de fin, así que no se detiene en segundo plano ni al cerrar la pestaña, como en el examen real. */
+  const examDraft = (qs, minutes) => {
+    const start = Date.now();
+    return {ids: qs.map(q => q.id), ans: qs.map(() => null), flags: [], i: 0, start, end: start + minutes * 60000,
+      order: qs.map(q => q.k === 'tf' ? [true, false] : Ex.optOrder(q))};
+  };
+  const PASS = .8;
+  function exam(d) {
     const main = document.getElementById('main');
     document.body.classList.add('focus');
-    const qs = cfg.qs, ans = new Array(qs.length).fill(null), flags = new Set();
-    let i = 0, left = cfg.minutes * 60, timerId, done = false;
+    const qs = d.ids.map(id => ATLAS.items.get(id)), ans = d.ans;
+    let timerId, done = false, warned = false;
+    const keep = () => { if (!done) Store.setDraft(d); };
     const clock = h('b.mono', '');
-    const qnav = h('div.qnav');
+    const chip = h('span.chip', {role: 'timer', 'aria-label': 'Tiempo restante'}, icon('timer'), clock);
+    const qnav = h('nav.qnav', {'aria-label': 'Preguntas'});
     const stage = h('div.stage', {style: {paddingBottom: '160px'}});
-    const prev = h('button.btn.press', {type: 'button'}, icon('arrow-left'), 'Anterior');
-    const nextB = h('button.btn.primary.press', {type: 'button'}, 'Siguiente', icon('arrow-right'));
-    const flagB = h('button.btn.ghost.press', {type: 'button'}, icon('flag'), 'Marcar');
+    const prev = h('button.btn.press', {type: 'button'}, icon('arrow-left'), h('span.lbl', 'Anterior'));
+    const nextB = h('button.btn.primary.press', {type: 'button'}, h('span.lbl', 'Siguiente'), icon('arrow-right'));
+    const flagT = h('span.lbl', 'Marcar');
+    const flagB = h('button.btn.ghost.press', {type: 'button', 'aria-pressed': 'false'}, icon('flag'), flagT);
     const submit = holdButton('Mantén para entregar', 1200, () => finish(), 'dark');
     const bar = h('div.bar', h('i'));
+    const quit = () => UI.ask({title: '¿Salir del simulacro?', text: 'Tus respuestas quedan guardadas y puedes seguir después, pero el reloj no se detiene.', ok: 'Salir'}).then(ok => { if (ok) location.hash = '#/examen'; });
     const view = h('div.player',
-      h('div.p-top', h('button.ib.press', {type: 'button', 'aria-label': 'Salir', onclick: () => UI.ask({title: '¿Abandonar el simulacro?', text: 'Se perderán las respuestas de este intento.', ok: 'Abandonar', danger: true}).then(ok => { if (ok) { cleanup(); location.hash = '#/examen'; } })}, icon('x')), bar, h('span.chip', icon('timer'), clock)),
-      h('div.p-title', cfg.title), qnav, stage,
-      h('div.p-foot', h('div.p-foot-in', h('div', {style: {display: 'flex', gap: '8px'}}, prev, flagB), h('div', {style: {display: 'flex', gap: '8px'}}, submit, nextB))));
+      h('div.p-top', h('button.ib.press', {type: 'button', 'aria-label': 'Salir', onclick: quit}, icon('x')), bar, chip),
+      h('h1.p-title', 'Simulacro · ' + qs.length + ' preguntas'), qnav, stage,
+      h('div.p-foot.p-exam', h('div.p-foot-in', h('div', prev, flagB), h('div', submit, nextB))));
     main.textContent = ''; main.append(view); scrollTo(0, 0);
     const cleanup = () => { clearInterval(timerId); document.body.classList.remove('focus'); document.removeEventListener('keydown', onKey); };
     App.onLeave(cleanup);
 
     function tick() {
-      left--; const m = Math.floor(left / 60), s = left % 60;
-      clock.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      if (left === 300) toast('Quedan 5 minutos', {icon: 'timer'});
-      if (left <= 0) finish();
+      const left = Math.max(0, Math.ceil((d.end - Date.now()) / 1000));
+      clock.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+      chip.classList.toggle('low', left <= 300);
+      if (left <= 300 && left > 0 && !warned) { warned = true; if (d.end - d.start > 600000) toast('Quedan 5 minutos', {icon: 'timer'}); }
+      if (left <= 0) finish(true);
     }
     function paintNav() {
       qnav.textContent = '';
-      qs.forEach((_, k) => qnav.append(h('button', {type: 'button', class: [ans[k] != null ? 'ans' : '', k === i ? 'cur' : '', flags.has(k) ? 'flagged' : ''].join(' '), onclick: () => { i = k; show(); }, 'aria-label': 'Pregunta ' + (k + 1)}, k + 1)));
+      qs.forEach((_, k) => qnav.append(h('button', {type: 'button', class: [ans[k] != null ? 'ans' : '', k === d.i ? 'cur' : '', d.flags.includes(k) ? 'flagged' : ''].join(' '), 'aria-current': k === d.i ? 'true' : null, onclick: () => go(k),
+        'aria-label': 'Pregunta ' + (k + 1) + (ans[k] != null ? ', respondida' : ', sin responder') + (d.flags.includes(k) ? ', marcada' : '')}, k + 1)));
       bar.firstChild.style.setProperty('--v', ans.filter(a => a != null).length / qs.length);
+      const cur = qnav.children[d.i]; if (cur) qnav.scrollLeft = cur.offsetLeft - qnav.clientWidth / 2;
     }
+    const go = (k) => { if (k < 0 || k >= qs.length) return; d.i = k; keep(); show(); };
     function show() {
-      const q = qs[i];
+      const q = qs[d.i];
       stage.textContent = '';
-      const keep = q.k === 'tf' || q.opts.some(o => /todas las anteriores|ninguna|^[a-d](,| y) /i.test(o));
-      q._order = q._order || (keep ? (q.k === 'tf' ? [true, false] : q.opts.map((_, k) => k)) : Ex.shuffle(q.opts.map((_, k) => k)));
-      const opts = q._order.map((v, k) => {
-        const txt = q.k === 'tf' ? (v ? 'Verdadero' : 'Falso') : q.opts[v];
-        const sub = null;
-        return h('button.opt', {type: 'button', 'aria-pressed': String(ans[i] === v), onclick: () => { ans[i] = v; show(); }},
-          h('span.key', q.k === 'tf' ? (v ? 'V' : 'F') : 'ABCD'[k]), h('span', txt, sub ? h('span.sub', sub) : null));
-      });
-      stage.append(h('div.slide', h('div.ex-k', 'Pregunta ' + (i + 1) + ' de ' + qs.length, q.src ? ' · ' + q.src : ''),
-        h('div.ex-q', {html: rich(q.q)}), h('div.opts' + (q.k === 'tf' ? '.tf' : ''), opts)));
-      prev.disabled = i === 0; nextB.disabled = i === qs.length - 1;
-      flagB.lastChild.textContent = flags.has(i) ? 'Desmarcar' : 'Marcar';
+      const opts = d.order[d.i].map((v, k) => h('button.opt', {type: 'button', 'aria-pressed': String(ans[d.i] === v), onclick: () => pickOpt(k)},
+        h('span.key', q.k === 'tf' ? (v ? 'V' : 'F') : 'ABCDEF'[k]), h('span', q.k === 'tf' ? (v ? 'Verdadero' : 'Falso') : q.opts[v])));
+      stage.append(h('div.slide', h('div.ex-k', 'Pregunta ' + (d.i + 1) + ' de ' + qs.length),
+        q.scenario ? h('div.scenario', {html: rich(q.scenario)}) : null,
+        h('div.ex-q', {html: rich(q.q)}), h('div.opts' + (q.k === 'tf' ? '.tf' : ''), {role: 'group', 'aria-label': 'Respuestas'}, opts)));
+      prev.disabled = d.i === 0; nextB.disabled = d.i === qs.length - 1;
+      const f = d.flags.includes(d.i); flagT.textContent = f ? 'Desmarcar' : 'Marcar'; flagB.setAttribute('aria-pressed', String(f));
       paintNav();
     }
-    prev.onclick = () => { if (i > 0) { i--; show(); } };
-    nextB.onclick = () => { if (i < qs.length - 1) { i++; show(); } };
-    flagB.onclick = () => { flags.has(i) ? flags.delete(i) : flags.add(i); show(); };
+    function pickOpt(k) {
+      const v = d.order[d.i][k]; if (v == null) return;
+      ans[d.i] = v; keep();
+      stage.querySelectorAll('.opt').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+      paintNav();
+    }
+    prev.onclick = () => go(d.i - 1); nextB.onclick = () => go(d.i + 1);
+    flagB.onclick = () => { const k = d.flags.indexOf(d.i); if (k < 0) d.flags.push(d.i); else d.flags.splice(k, 1); keep(); show(); };
     function onKey(e) {
+      if (UI.modalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'ArrowRight') nextB.click(); else if (e.key === 'ArrowLeft') prev.click();
-      else if (/^[1-4a-dA-D]$/.test(e.key)) { const k = isNaN(+e.key) ? 'abcd'.indexOf(e.key.toLowerCase()) : +e.key - 1; const q = qs[i]; if (q._order[k] != null) { ans[i] = q._order[k]; show(); } }
+      else if (e.key === 'Escape') quit();
+      else if (/^[1-6a-fA-F]$/.test(e.key)) pickOpt(isNaN(+e.key) ? 'abcdef'.indexOf(e.key.toLowerCase()) : +e.key - 1);
     }
     document.addEventListener('keydown', onKey);
-    function finish() {
-      if (done) return; done = true; cleanup();
+    function finish(timeUp) {
+      if (done) return; done = true; cleanup(); UI.closeAll();
       const res = qs.map((q, k) => ({q, a: ans[k], ok: ans[k] === q.a}));
-      const good = res.filter(r => r.ok).length, pct = good / qs.length, pass = pct >= cfg.pass;
-      res.filter(r => !r.ok).forEach(r => Store.addMistake('exam:' + r.q.id, r.q, 'Simulacro'));
+      const good = res.filter(r => r.ok).length, pct = good / qs.length, pass = pct >= PASS, blank = res.filter(r => r.a == null).length;
+      res.filter(r => !r.ok).forEach(r => Store.addMistake(r.q.id));
+      Store.setDraft(null);
       Store.addXP(good * 2);
-      Store.addExam({date: Store.day(), good, n: qs.length, pct, pass, mins: Math.round((cfg.minutes * 60 - left) / 60)});
+      Store.addExam({date: Store.day(), good, n: qs.length, pct, pass, mins: Math.round((Math.min(Date.now(), d.end) - d.start) / 60000)});
       if (pass) { confetti(); beep('win'); }
       main.textContent = '';
       const ansTxt = (q, a) => a == null ? 'Sin responder' : q.k === 'tf' ? (a ? 'Verdadero' : 'Falso') : App.withTitle(q.opts[a]);
+      /* Dónde se ha fallado: aciertos por bloque */
+      const byBlock = App.T().modules.filter(m => !m.soon).map(m => [m, res.filter(r => m.units.includes(r.q.u))]).filter(x => x[1].length);
       main.append(h('div.view.narrow', h('div.result.blur-in',
         h('div.medal.' + (pass ? 'gold' : 'grey'), icon(pass ? 'award' : 'rotate-ccw')),
-        h('h2', pass ? '¡Aprobado!' : 'Todavía no'),
+        h('h1.h2', {tabindex: '-1'}, pass ? '¡Aprobado!' : 'Todavía no'),
         h('div.score', Math.round(pct * 100) + ' %'),
-        h('p.lede', {style: {textAlign: 'center'}}, `${good} de ${qs.length} correctas. Para aprobar necesitas un ${Math.round(cfg.pass * 100)} %.`),
-        h('div', {style: {display: 'flex', gap: '10px'}}, h('a.btn.press', {href: '#/examen'}, 'Volver'), h('a.btn.primary.press', {href: '#/repaso'}, 'Repasar mis errores')),
-        h('div.review', res.map((r, k) => h('div.rv', h('b', {html: (k + 1) + '. ' + rich(r.q.q)}),
+        h('p.lede', {style: {textAlign: 'center'}}, `${good} de ${qs.length} correctas. Para aprobar necesitas un ${Math.round(PASS * 100)} %.`),
+        timeUp === true ? h('p.muted', 'Se acabó el tiempo: se ha corregido lo que habías respondido.') : null,
+        blank ? h('p.muted', blank === 1 ? 'Dejaste 1 pregunta sin responder.' : `Dejaste ${blank} preguntas sin responder.`) : null,
+        h('div', {style: {display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center'}}, h('a.btn.press', {href: '#/examen', onclick: App.same}, 'Volver'), h('a.btn.primary.press', {href: '#/repaso'}, 'Repasar mis errores')),
+        byBlock.length > 1 ? h('div.review', h('h2.h3', 'Por bloques'), h('div.card.blk', byBlock.map(([m, rs]) => { const g = rs.filter(r => r.ok).length; return h('div', h('span', 'Bloque ' + m.n + ' · ' + m.t), h('i', h('em', {style: {transform: 'scaleX(' + g / rs.length + ')'}})), h('b', g + '/' + rs.length)); }))) : null,
+        h('div.review', h('h2.h3', 'Pregunta a pregunta'), res.map((r, k) => h('div.rv', r.q.scenario ? h('p.rv-sc', {html: rich(r.q.scenario)}) : null, h('b', {html: (k + 1) + '. ' + rich(r.q.q)}),
           h('small', h('span', {class: r.ok ? 'ok' : 'ko'}, icon(r.ok ? 'check' : 'x')), ' ', 'Tu respuesta: ' + ansTxt(r.q, r.a), r.ok ? '' : ' · Correcta: ' + ansTxt(r.q, r.q.a)),
-          r.q.why ? h('small', r.q.why) : null))))));
-      scrollTo(0, 0);
+          whyOf(r.q) ? h('small', whyOf(r.q)) : null))))));
+      scrollTo(0, 0); main.querySelector('h1').focus({preventScroll: true});
     }
-    left++; tick(); timerId = setInterval(tick, 1000);
-    show();
+    keep(); show(); timerId = setInterval(tick, 500); tick();
   }
 
-  window.Player = {run, exam, ideaSlide};
+  window.Player = {run, exam, examDraft, ideaSlide, whyOf};
 })();

@@ -6,7 +6,7 @@
   const doc = (id) => C().docs.find(d => d.id === id);
 
   function table(t) {
-    return h('div.dtw', h('table.dtable', h('thead', h('tr', t.head.map(x => h('th', x)))), h('tbody', t.rows.map(r => h('tr', r.map(c => h('td', {html: rich(String(c))})))))));
+    return h('div.dtw', {tabindex: '0', role: 'region', 'aria-label': 'Tabla'}, h('table.dtable', h('thead', h('tr', t.head.map(x => h('th', x)))), h('tbody', t.rows.map(r => h('tr', r.map(c => h('td', {html: rich(String(c))})))))));
   }
   const lv = (l) => h('span.lv', {'data-l': l}, l);
   const st = (s) => h('span.st-pill', {'data-s': s}, s);
@@ -16,10 +16,10 @@
     const c = C();
     if (d.special === 'risks') return [h('h2', '1. Riesgos identificados'),
       h('p', 'Escala y criterios de MET-01. Se acepta el riesgo residual Bajo o Muy bajo.'),
-      h('div.dtw', h('table.dtable', h('thead', h('tr', ['ID', 'Riesgo', 'Activo', 'Amenaza', 'P', 'I', 'Inherente', 'Tratamiento', 'Residual', 'Dueño'].map(x => h('th', x)))),
+      h('div.dtw', {tabindex: '0', role: 'region', 'aria-label': 'Tabla'}, h('table.dtable', h('thead', h('tr', ['ID', 'Riesgo', 'Activo', 'Amenaza', 'P', 'I', 'Inherente', 'Tratamiento', 'Residual', 'Dueño'].map(x => h('th', x)))),
         h('tbody', c.risks.map(r => h('tr', h('td.mono', r.id), h('td', r.t), h('td', r.asset), h('td', r.threat), h('td', lv(r.p)), h('td', lv(r.i)), h('td', lv(c.riskLevel(r.p, r.i))), h('td', r.opt), h('td', lv(r.res)), h('td', r.owner))))))];
     if (d.special === 'ptr') return [h('h2', '1. Acciones de tratamiento'),
-      h('div.dtw', h('table.dtable', h('thead', h('tr', ['Riesgo', 'Control', 'Acción', 'Responsable', 'Plazo', 'Estado', 'Residual'].map(x => h('th', x)))),
+      h('div.dtw', {tabindex: '0', role: 'region', 'aria-label': 'Tabla'}, h('table.dtable', h('thead', h('tr', ['Riesgo', 'Control', 'Acción', 'Responsable', 'Plazo', 'Estado', 'Residual'].map(x => h('th', x)))),
         h('tbody', c.ptr.map(r => h('tr', h('td.mono', r[0]), h('td.mono', r[1]), h('td', r[2]), h('td', r[3]), h('td', r[4]), h('td', st(r[5])), h('td', lv(r[6])))))))];
     if (d.special === 'soa') {
       const rows = c.soaRows();
@@ -32,7 +32,7 @@
       draw();
       return [h('h2', '1. Controles del Anexo A'),
         h('div.soa-kpis', [['Aplicables', rows.filter(r => r.ap).length], ['Implantados', count('Implantado')], ['En curso', count('En curso')], ['Planificados', count('Planificado')]].map(([l, v]) => h('div.mini', h('span', l), h('b', v)))),
-        pills, h('div.dtw', {style: {marginTop: '10px'}}, h('table.dtable', h('thead', h('tr', ['Control', 'Título', 'Aplica', 'Justificación', 'Estado', 'Documento'].map(x => h('th', x)))), tb))];
+        pills, h('div.dtw', {tabindex: '0', role: 'region', 'aria-label': 'Tabla', style: {marginTop: '10px'}}, h('table.dtable', h('thead', h('tr', ['Control', 'Título', 'Aplica', 'Justificación', 'Estado', 'Documento'].map(x => h('th', x)))), tb))];
     }
     return [];
   }
@@ -48,7 +48,7 @@
     const built = Store.docBuilt(id), [ln, lc] = LVL[d.lvl];
     return h('div.view.narrow', {style: {maxWidth: d.special ? '1080px' : '820px'}},
       h('a.back', {href: '#/caso'}, icon('chevron-left'), 'Caso Albatrel'),
-      h('div.eyebrow', {style: {color: lc}}, icon(d.icon), d.code + ' · ' + ln),
+      h('div.eyebrow', {style: {color: `color-mix(in oklab, ${lc} 58%, var(--ink))`}}, icon(d.icon), d.code + ' · ' + ln),
       h('h1', {style: {fontSize: 'clamp(28px,1.4rem + 1.6vw,42px)'}}, d.t),
       h('div.callout.case', icon('lightbulb'), h('div', h('b', 'Por qué existe'), h('span', d.why))),
       h('div.doc-actions',

@@ -16,3 +16,6 @@ Thumbs.db
 tools/examen_ezequiel.py
 # Ruta local a la carpeta de documentos que sirve serve.py
 .material
+
+# Pruebas
+node_modules/

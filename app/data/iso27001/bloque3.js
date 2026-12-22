@@ -33,7 +33,7 @@ U({id: 'u13', n: 13, t: 'Recursos y competencia', icon: 'graduation-cap', mins: 
     'Dicho de otro modo: un control sin evidencia es **invisible** para el auditor.'],
    case: 'Albatrel guardará en una carpeta controlada el certificado de su Responsable de Seguridad (por ejemplo, el ISO 27001 Foundation que tú estás preparando) y las actas de formación técnica.',
    refs: [['s3', 24]]},
-  {check: true, k: 'tf', q: 'Contratar a una persona ya formada es una acción válida para adquirir competencia.', a: true, why: 'La nota de 7.2 cita formación, tutoría, reasignación o contratación.', ref: ['une', 12]},
+  {check: true, k: 'tf', q: 'La competencia solo se puede adquirir con cursos de formación.', a: false, why: 'La nota de 7.2 cita formación, tutoría, reasignación o contratación.', ref: ['une', 12]},
   {k: 'Ejemplo', t: 'Cómo lo organiza una política', cls: 'En una política de seguridad típica, el Responsable de Seguridad y RR. HH. identifican la competencia de cada rol, dan la formación, evalúan su eficacia y conservan evidencias; los roles técnicos reciben formación especializada al menos una vez al año.', body: [
     'Fíjate en que repite los cuatro verbos de 7.2: identificar, formar, evaluar y conservar.'],
    refs: [['pol', 1]]}
@@ -42,16 +42,16 @@ U({id: 'u13', n: 13, t: 'Recursos y competencia', icon: 'graduation-cap', mins: 
   {id: 'u13l1', t: 'Recursos y competencia', items: [
     {k: 'match', q: 'Une cada letra de 7.2 con lo que pide.', pairs: [['a', 'Determinar la competencia necesaria'], ['b', 'Asegurar que las personas son competentes'], ['c', 'Actuar y evaluar la eficacia'], ['d', 'Conservar la evidencia']], ref: ['une', 12]},
     {k: 'classify', q: '¿Sirve como evidencia de competencia?', buckets: [{t: 'Sí, es evidencia', c: '#34c759'}, {t: 'No sirve', c: '#ff3b30'}], items: [['Certificado de un curso de seguridad', 0], ['Acta de formación firmada', 0], ['Evaluación tras la formación', 0], ['«Me lo dijo de palabra»', 1], ['Un correo de bienvenida sin contenido', 1]], ref: ['une', 12]},
-    {k: 'choice', q: 'Tras formar al equipo en copias de seguridad, ¿qué más pide 7.2 c)?', opts: ['Evaluar la eficacia de la formación', 'Nada más', 'Repetirla cada semana'], a: 0, ref: ['une', 12]},
+    {k: 'choice', q: 'Tras formar al equipo en copias de seguridad, ¿qué más pide 7.2 c)?', opts: ['Evaluar la eficacia de la formación', 'Nada más', 'Repetir el curso cada semana hasta el día de la auditoría'], a: 0, ref: ['une', 12]},
     {k: 'choice', q: '¿En qué fase del PDCA está la cláusula 7?', opts: ['Hacer', 'Planificar', 'Verificar'], a: 0, ref: ['ucimp', 7]}
   ]}
  ],
  boss: [
   {k: 'choice', q: 'La cláusula 7.1 trata de…', opts: ['Recursos', 'Competencia', 'Comunicación'], a: 0, ref: ['une', 12]},
   {k: 'tf', q: 'La competencia se puede basar en educación, formación o experiencia.', a: true, ref: ['une', 12]},
-  {k: 'choice', q: '¿Qué debe conservarse según 7.2 d)?', opts: ['Evidencia documentada de la competencia', 'El sueldo de cada persona', 'Las contraseñas'], a: 0, ref: ['une', 12]},
+  {k: 'choice', q: '¿Qué debe conservarse según 7.2 d)?', opts: ['Evidencia documentada de la competencia', 'El sueldo y el horario de cada persona de la plantilla', 'Las contraseñas'], a: 0, ref: ['une', 12]},
   {k: 'tf', q: 'Basta con dar formación; no hace falta evaluar si funcionó.', a: false, ref: ['une', 12]},
-  {k: 'choice', q: 'Reasignar a una persona a otro puesto para cubrir una competencia es…', opts: ['Una acción válida según la nota de 7.2', 'Una no conformidad', 'Algo prohibido'], a: 0, ref: ['une', 12]},
+  {k: 'choice', q: 'Reasignar a una persona a otro puesto para cubrir una competencia es…', opts: ['Una acción válida según la nota de 7.2', 'Una no conformidad', 'Algo prohibido: solo vale contratar a alguien nuevo'], a: 0, ref: ['une', 12]},
   {k: 'tf', q: 'Un control sin evidencia es invisible para el auditor.', a: true, ref: ['s3', 24]}
  ]
 });
@@ -94,7 +94,7 @@ U({id: 'u14', n: 14, t: 'Concienciación', icon: 'lightbulb', mins: 9, clauses: 
  boss: [
   {k: 'choice', q: '¿Qué apartado pide que el personal conozca la política?', opts: ['7.3', '7.4', '5.3'], a: 0, ref: ['une', 12]},
   {k: 'tf', q: 'Las personas deben conocer las implicaciones de no cumplir los requisitos del SGSI.', a: true, ref: ['une', 12]},
-  {k: 'choice', q: 'La concienciación va dirigida a…', opts: ['Todas las personas bajo el control de la organización', 'Solo a la dirección', 'Solo a los auditores'], a: 0, ref: ['une', 12]},
+  {k: 'choice', q: 'La concienciación va dirigida a…', opts: ['Todas las personas bajo el control de la organización', 'Solo a la dirección', 'Solo a quienes trabajan en el departamento de informática'], a: 0, ref: ['une', 12]},
   {k: 'choice', q: 'El control del Anexo A sobre formación y concienciación es el…', opts: ['6.3', '8.3', '5.3'], a: 0, ref: ['une', 22]},
   {k: 'tf', q: 'Competencia y concienciación son exactamente lo mismo.', a: false, ref: ['une', 12]},
   {k: 'choice', q: 'Un curso técnico para el administrador de cortafuegos corresponde sobre todo a…', opts: ['7.2 Competencia', '7.3 Concienciación', '7.4 Comunicación'], a: 0, ref: ['une', 12]}
@@ -134,8 +134,8 @@ U({id: 'u15', n: 15, t: 'Comunicación', icon: 'messages-square', mins: 8, claus
  ],
  boss: [
   {k: 'choice', q: '¿Qué apartado trata la comunicación?', opts: ['7.4', '7.3', '9.3'], a: 0, ref: ['une', 12]},
-  {k: 'choice', q: 'Al planificar la comunicación hay que decidir…', opts: ['Qué, cuándo, con quién y cómo', 'Solo el canal', 'Solo el presupuesto'], a: 0, ref: ['une', 13]},
-  {k: 'tf', q: 'La comunicación del SGSI puede ser interna y externa.', a: true, ref: ['une', 12]},
+  {k: 'choice', q: 'Al planificar la comunicación hay que decidir…', opts: ['Qué, cuándo, con quién y cómo', 'Solo el canal, porque el resto es evidente', 'Solo el presupuesto'], a: 0, ref: ['une', 13]},
+  {k: 'tf', q: 'La comunicación del SGSI es solo interna.', a: false, ref: ['une', 12]},
   {k: 'choice', q: 'Avisar a un cliente de un incidente que le afecta es comunicación…', opts: ['Externa', 'Interna', 'No es comunicación del SGSI'], a: 0, ref: ['une', 12]},
   {k: 'tf', q: 'En la versión 2022 se eliminó de 7.4 el requisito literal de «quién comunica».', a: true, ref: ['une', 13]}
  ]
@@ -190,19 +190,19 @@ U({id: 'u16', n: 16, t: 'Información documentada', icon: 'file-text', mins: 13,
   {id: 'u16l2', t: 'Crear y controlar', items: [
     {k: 'match', q: 'Une cada letra de 7.5.2 con un ejemplo.', pairs: [['a Identificación', 'Código POL-01, versión 1.2, fecha y autor'], ['b Formato y soporte', 'PDF en la intranet, en español'], ['c Revisión y aprobación', 'Firma de la Gerencia tras revisarlo']], ref: ['une', 13]},
     {k: 'choice', scenario: 'En Albatrel conviven dos versiones distintas del procedimiento de copias y nadie sabe cuál es la buena.', q: '¿Qué actividad de 7.5.3 falla?', opts: ['Control de cambios (versiones)', 'Competencia', 'Comunicación externa'], a: 0, ref: ['une', 14]},
-    {k: 'choice', q: 'El contrato con el proveedor de hosting, necesario para el SGSI, es información documentada de…', opts: ['Origen externo, que también hay que controlar', 'Nadie, no cuenta', 'Origen interno'], a: 0, ref: ['une', 14]},
+    {k: 'choice', q: 'El contrato con el proveedor de hosting, necesario para el SGSI, es información documentada de…', opts: ['Origen externo, que también hay que controlar', 'Nadie: los contratos no cuentan como documentos del SGSI', 'Origen interno'], a: 0, ref: ['une', 14]},
     {k: 'tf', q: '7.5.3 pide proteger la información documentada contra la pérdida de confidencialidad e integridad.', a: true, ref: ['une', 13]}
   ]}
  ],
  boss: [
   {k: 'choice', q: '¿Qué apartado trata la información documentada?', opts: ['7.5', '7.4', '8.1'], a: 0, ref: ['une', 13]},
   {k: 'tf', q: 'El SGSI incluye la información documentada que exige la norma y la que la organización decida.', a: true, ref: ['une', 13]},
-  {k: 'choice', q: 'Título, fecha, autor y código corresponden a…', opts: ['Identificación y descripción (7.5.2 a)', 'Comunicación (7.4)', 'Recursos (7.1)'], a: 0, ref: ['une', 13]},
+  {k: 'choice', q: 'Título, fecha, autor y código corresponden a…', opts: ['Identificación y descripción (7.5.2 a)', 'Comunicación interna y externa del SGSI (7.4)', 'Recursos (7.1)'], a: 0, ref: ['une', 13]},
   {k: 'choice', q: '¿Cuál NO es una actividad de control de 7.5.3?', opts: ['Control de cambios', 'Conservación y disposición', 'Distribución y acceso', 'Elegir el color corporativo'], a: 3, ref: ['une', 14]},
   {k: 'tf', q: 'Los documentos de origen externo necesarios para el SGSI no hay que controlarlos.', a: false, ref: ['une', 14]},
   {k: 'choice', q: 'Los resultados de la auditoría interna son información documentada que se…', opts: ['Conserva (evidencia)', 'Mantiene y actualiza cada día', 'Destruye tras leerla'], a: 0, ref: ['une', 15]},
   {k: 'tf', q: 'Si no está documentado, para el auditor no existe.', a: true, ref: ['s1', 14]},
-  {k: 'choice', q: 'En el cuerpo normativo, «cómo se hace cada tarea» va en…', opts: ['Procedimientos e instrucciones técnicas', 'La política', 'Los registros'], a: 0, ref: ['pro3', 1]}
+  {k: 'choice', q: 'En el cuerpo normativo, «cómo se hace cada tarea» va en…', opts: ['Procedimientos e instrucciones técnicas', 'La política de seguridad que firma la Gerencia', 'Los registros'], a: 0, ref: ['pro3', 1]}
  ]
 });
 

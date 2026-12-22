@@ -50,7 +50,7 @@ U({id: 'u21', n: 21, t: 'Medir lo que importa', icon: 'chart-column', mins: 10, 
   {k: 'choice', q: 'MTTR significa…', opts: ['Tiempo medio de respuesta', 'Tiempo máximo de restauración', 'Mínimo tiempo de riesgo'], a: 0, ref: ['s3', 13]},
   {k: 'choice', q: 'La cláusula 9 corresponde a la fase…', opts: ['Verificar', 'Hacer', 'Actuar'], a: 0, ref: ['cl810', 7]},
   {k: 'tf', q: '9.1 pide decidir quién analiza y evalúa los resultados.', a: true, ref: ['une', 15]},
-  {k: 'choice', q: '¿Qué es mejor al medir el SGSI?', opts: ['Pocos KPIs bien elegidos y medidos con constancia', 'Cuantos más KPIs, mejor', 'No medir hasta la auditoría'], a: 0, ref: ['s3', 24]}
+  {k: 'choice', q: '¿Qué es mejor al medir el SGSI?', opts: ['Pocos KPIs bien elegidos y medidos con constancia', 'Cuantos más KPIs mejor, aunque nadie llegue a revisarlos', 'No medir hasta la auditoría'], a: 0, ref: ['s3', 24]}
  ]
 });
 
@@ -75,7 +75,7 @@ U({id: 'u22', n: 22, t: 'La auditoría interna', icon: 'scan-search', mins: 11, 
     'Y conservar evidencia del programa y de los resultados.'],
    plain: 'Regla de oro: nadie audita su propio trabajo.',
    refs: [['une', 16], ['uceval', 7]]},
-  {check: true, k: 'choice', scenario: 'En Albatrel, el Responsable del Sistema se ofrece a auditar el proceso de copias de seguridad, que gestiona él mismo.', q: '¿Qué principio se rompe?', opts: ['La imparcialidad: nadie audita su propio trabajo', 'La confidencialidad', 'La disponibilidad'], a: 0, ref: ['uceval', 7]},
+  {check: true, k: 'choice', scenario: 'En Albatrel, el Responsable del Sistema se ofrece a auditar el proceso de copias de seguridad, que gestiona él mismo.', q: '¿Qué principio se rompe?', opts: ['La imparcialidad: nadie audita su propio trabajo', 'La confidencialidad: nadie debe leer los informes de otro', 'La disponibilidad'], a: 0, ref: ['uceval', 7]},
   {k: 'Tu caso', t: 'El programa de auditoría de Albatrel', body: [
     {ul: [['i:calendar', '<b>Frecuencia</b>: todo el SGSI en un año, en dos tandas.'], ['i:scan-search', '<b>Métodos</b>: entrevistas, revisión de documentos, observación y muestreo.'], ['i:users', '<b>Auditor</b>: una consultora externa, porque con 60 personas es difícil encontrar alguien interno independiente de todo.'], ['i:file-text', '<b>Informe</b>: a la Gerencia y al Comité.'], ['i:target', '<b>Prioridad</b>: copias, accesos e incidentes, los procesos con más riesgo.']]}],
    case: 'Una auditoría interna puede hacerla alguien de fuera contratado por la empresa: sigue siendo interna porque la encarga y la dirige la propia organización.'}
@@ -84,16 +84,16 @@ U({id: 'u22', n: 22, t: 'La auditoría interna', icon: 'scan-search', mins: 11, 
   {id: 'u22l1', t: 'Programa y principios', items: [
     {k: 'classify', q: '¿Lo debe incluir el programa de auditoría (9.2.2)?', buckets: [{t: 'Sí', c: '#5e5ce6'}, {t: 'No', c: '#8e8e93'}], items: [['Frecuencia', 0], ['Métodos', 0], ['Responsabilidades', 0], ['Elaboración de informes', 0], ['El sueldo del auditor', 1]], ref: ['une', 15]},
     {k: 'match', q: 'Une cada término con su significado.', pairs: [['Criterios de auditoría', 'Contra qué se compara (requisitos, políticas)'], ['Alcance de la auditoría', 'Qué se audita: ubicaciones, procesos, periodo'], ['Programa de auditoría', 'Conjunto de auditorías planificadas en un periodo']], ref: ['une', 16]},
-    {k: 'tf', q: 'Los resultados de la auditoría interna deben comunicarse a la dirección pertinente.', a: true, ref: ['une', 16]},
-    {k: 'choice', q: 'Al planificar el programa conviene dar prioridad a…', opts: ['Los procesos más importantes y lo que salió mal en auditorías anteriores', 'Los procesos más fáciles de auditar', 'Lo que menos le moleste a cada área'], a: 0, ref: ['une', 15]}
+    {k: 'tf', q: 'Los resultados de la auditoría interna se quedan en el equipo auditor, sin comunicarlos a la dirección.', a: false, ref: ['une', 16]},
+    {k: 'choice', q: 'Al planificar el programa conviene dar prioridad a…', opts: ['Los procesos más importantes y lo que salió mal en auditorías anteriores', 'Los procesos más fáciles de auditar, para acabar antes y presentar un informe limpio', 'Lo que menos le moleste a cada área'], a: 0, ref: ['une', 15]}
   ]}
  ],
  boss: [
   {k: 'choice', q: '¿Qué apartado exige el programa de auditoría interna?', opts: ['9.2.2', '9.3.2', '7.5'], a: 0, ref: ['une', 15]},
   {k: 'tf', q: 'Un auditor puede auditar su propio trabajo si es el que más sabe.', a: false, ref: ['uceval', 7]},
-  {k: 'choice', q: 'La auditoría interna comprueba si el SGSI…', opts: ['Cumple los requisitos y está implementado y mantenido eficazmente', 'Es más barato que el de la competencia', 'Tiene muchos documentos'], a: 0, ref: ['une', 15]},
+  {k: 'choice', q: 'La auditoría interna comprueba si el SGSI…', opts: ['Cumple los requisitos y está implementado y mantenido eficazmente', 'Es más barato que el de la competencia', 'Tiene más documentos y procedimientos que el de otras empresas del sector'], a: 0, ref: ['une', 15]},
   {k: 'tf', q: 'Hay que conservar evidencia de la implementación del programa y de los resultados de auditoría.', a: true, ref: ['une', 16]},
-  {k: 'choice', q: 'Una consultora externa contratada por Albatrel para revisar su SGSI hace una auditoría…', opts: ['Interna (la encarga la propia organización)', 'De certificación', 'De tercera parte obligatoria'], a: 0},
+  {k: 'choice', q: 'Una consultora externa contratada por Albatrel para revisar su SGSI hace una auditoría…', opts: ['Interna (la encarga la propia organización)', 'De certificación, porque la hace alguien de fuera', 'De tercera parte obligatoria'], a: 0},
   {k: 'choice', q: 'Las auditorías internas se hacen…', opts: ['A intervalos planificados', 'Solo cuando hay un incidente', 'Una vez en la vida'], a: 0, ref: ['une', 15]}
  ]
 });
@@ -131,18 +131,18 @@ U({id: 'u23', n: 23, t: 'Cómo se hace una auditoría', icon: 'clipboard-check',
   {id: 'u23l1', t: 'Tipos y métodos', items: [
     {k: 'match', q: 'Une cada tipo de auditoría con quién la hace.', pairs: [['Primera parte', 'La propia organización'], ['Segunda parte', 'Un cliente sobre su proveedor'], ['Tercera parte', 'Un organismo independiente de certificación']], ref: ['ucaud', 3]},
     {k: 'classify', q: '¿Es un método de auditoría?', buckets: [{t: 'Sí', c: '#34c759'}, {t: 'No', c: '#ff3b30'}], items: [['Entrevistar al Responsable del Sistema', 0], ['Revisar los registros de copias', 0], ['Observar cómo se da de alta un usuario', 0], ['Adivinar si se cumple', 1]], ref: ['ucaud', 11]},
-    {k: 'tf', q: 'Una auditoría puede hacerse a distancia, por videollamada.', a: true, ref: ['ucaud', 12]}
+    {k: 'tf', q: 'Una auditoría solo es válida si se hace en persona.', a: false, ref: ['ucaud', 12]}
   ]},
   {id: 'u23l2', t: 'Hallazgos', items: [
     {k: 'classify', q: 'Clasifica cada hallazgo en Albatrel.', buckets: [{t: 'NC mayor', c: '#ff3b30'}, {t: 'NC menor', c: '#ff9f0a'}, {t: 'Observación', c: '#8e8e93'}], items: [['No existe análisis de riesgos', 0], ['Nunca se ha hecho una revisión por la dirección', 0], ['Falta una prueba de restauración de un mes', 1], ['Un documento tiene la fecha de revisión vencida', 1], ['El plan de formación podría incluir más simulacros', 2]], ref: ['cl810', 7]},
-    {k: 'choice', scenario: 'El criterio dice «los accesos se retiran el día de la baja». El auditor revisa 10 bajas y en 3 los accesos seguían activos una semana después.', q: '¿Qué ha obtenido el auditor con esas 10 bajas?', opts: ['Evidencia objetiva por muestreo', 'Una conclusión sin pruebas', 'Un criterio de auditoría'], a: 0, ref: ['ucaud', 11]},
-    {k: 'match', q: 'Une cada término con su definición.', pairs: [['Criterios', 'Lo que debería cumplirse'], ['Evidencia objetiva', 'Hechos verificables'], ['Hallazgo', 'Comparar evidencia con criterios'], ['Conclusión', 'Resultado final de la auditoría']], ref: ['ucaud', 9]}
+    {k: 'choice', scenario: 'El criterio dice «los accesos se retiran el día de la baja». El auditor revisa 10 bajas y en 3 los accesos seguían activos una semana después.', q: '¿Qué ha obtenido el auditor con esas 10 bajas?', opts: ['Evidencia objetiva por muestreo', 'Una conclusión definitiva sobre todas las bajas', 'Un criterio de auditoría'], a: 0, ref: ['ucaud', 11]},
+    {k: 'match', q: 'Une cada término con su definición.', pairs: [['Criterios', 'Lo que debería cumplirse'], ['Evidencia objetiva', 'Hechos verificables'], ['Hallazgo', 'Comparar evidencia con criterios'], ['Conclusión', 'Resultado final de la auditoría']], why: 'Se compara la evidencia (hechos verificables) con los criterios (lo que debería cumplirse): de ahí salen los hallazgos, y del conjunto de hallazgos, la conclusión.', ref: ['ucaud', 9]}
   ]}
  ],
  boss: [
   {k: 'choice', q: 'Una auditoría hecha por un organismo de certificación es de…', opts: ['Tercera parte', 'Primera parte', 'Segunda parte'], a: 0, ref: ['ucaud', 3]},
   {k: 'tf', q: 'Los hallazgos resultan de comparar la evidencia objetiva con los criterios de auditoría.', a: true, ref: ['ucaud', 9]},
-  {k: 'choice', q: 'Revisar registros, entrevistar y observar son…', opts: ['Métodos para obtener evidencia de auditoría', 'Cualidades del auditor', 'Objetivos de la auditoría'], a: 0, ref: ['ucaud', 11]},
+  {k: 'choice', q: 'Revisar registros, entrevistar y observar son…', opts: ['Métodos para obtener evidencia de auditoría', 'Cualidades personales que debe tener un buen auditor', 'Objetivos de la auditoría'], a: 0, ref: ['ucaud', 11]},
   {k: 'choice', q: 'No tener ningún análisis de riesgos sería probablemente una…', opts: ['No conformidad mayor', 'Observación', 'Buena práctica'], a: 0},
   {k: 'tf', q: 'Perceptivo, diplomático y abierto de mente son cualidades personales deseables en un auditor.', a: true, ref: ['ucaud', 13]},
   {k: 'choice', q: 'Un cliente que audita la seguridad de su proveedor hace una auditoría de…', opts: ['Segunda parte', 'Tercera parte', 'Primera parte'], a: 0, ref: ['ucaud', 3]},
@@ -175,7 +175,7 @@ U({id: 'u24', n: 24, t: 'La revisión por la dirección', icon: 'crown', mins: 1
   {k: 'Tu caso', t: 'El acta de Albatrel', body: [
     {ul: [['i:calendar', '<b>Cuándo</b>: una vez al año, en noviembre, antes del presupuesto.'], ['i:users', '<b>Quién</b>: la Gerencia, con el Comité de Seguridad.'], ['i:chart-column', '<b>Qué se lleva</b>: indicadores de OBJ-01, informe de auditoría interna, estado de PTR-01, cambios en el contexto y quejas de clínicas y ayuntamientos.'], ['i:file-check', '<b>Qué sale</b>: presupuesto para el segundo climatizador, objetivos de 2028 y la decisión de revaluar riesgos por la migración a la nube.']]}],
    case: 'El acta, firmada por la Gerencia, es la evidencia que pedirá el auditor.'},
-  {check: true, k: 'tf', q: 'Los resultados de la revisión por la dirección deben conservarse como información documentada.', a: true, ref: ['une', 16]}
+  {check: true, k: 'tf', q: 'La revisión por la dirección es una reunión informal que no hace falta documentar.', a: false, ref: ['une', 16]}
  ],
  labs: [
   {id: 'u24l1', t: 'Entradas y salidas', items: [
@@ -188,7 +188,7 @@ U({id: 'u24', n: 24, t: 'La revisión por la dirección', icon: 'crown', mins: 1
  boss: [
   {k: 'choice', q: '¿Quién hace la revisión por la dirección?', opts: ['La alta dirección', 'El auditor externo', 'Los usuarios'], a: 0, ref: ['une', 16]},
   {k: 'tf', q: 'Los cambios en las necesidades de las partes interesadas son una entrada de 9.3.2 en la versión 2022.', a: true, ref: ['une', 16]},
-  {k: 'choice', q: 'La revisión asegura que el SGSI sigue siendo…', opts: ['Conveniente, adecuado y eficaz', 'Barato, rápido y bonito', 'Secreto'], a: 0, ref: ['une', 16]},
+  {k: 'choice', q: 'La revisión asegura que el SGSI sigue siendo…', opts: ['Conveniente, adecuado y eficaz', 'Barato, rápido de mantener y fácil de enseñar', 'Secreto'], a: 0, ref: ['une', 16]},
   {k: 'choice', q: 'Las decisiones sobre mejoras y cambios son…', opts: ['Salidas de la revisión (9.3.3)', 'Entradas (9.3.2)', 'Criterios de auditoría'], a: 0, ref: ['une', 16]},
   {k: 'tf', q: 'La evidencia típica de la revisión por la dirección es un acta.', a: true, ref: ['cl810', 6]},
   {k: 'choice', q: 'El estado del plan de tratamiento de riesgos es una entrada de…', opts: ['9.3.2', '7.4', '5.3'], a: 0, ref: ['une', 16]}

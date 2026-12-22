@@ -180,7 +180,7 @@
     const {b, m, soon, pct, floors} = s;
     panel(close => [
       h('div.panel-h', {style: {'--c': COLS()[s.k]}}, h('div',
-        h('div.eyebrow', {style: {color: COLS()[s.k]}}, 'Bloque ' + m.n + ' · ' + m.t),
+        h('div.eyebrow', {style: {color: `color-mix(in oklab, ${COLS()[s.k]} 58%, var(--ink))`}}, 'Bloque ' + m.n + ' · ' + m.t),
         h('h2', {style: {marginTop: '6px'}}, b.name),
         h('div', {style: {display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap'}},
           soon ? h('span.tag', icon('lock'), 'Próximamente') : h('span.tag', icon('building-2'), floors + ' de ' + b.max + ' plantas'),
@@ -229,7 +229,7 @@
   }
 
   /* ── Vista completa ── */
-  const isDark = () => Store.s.theme ? Store.s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
   function view() {
     const st = data(), old = Store.s.city;
     const fresh = old ? {b: st.blocks.filter(s => s.floors > ((old.b || {})[s.m.id] || 0)).map(s => s.k), t: old.t || 0, l: old.l || 0, w: old.w || 0} : null;
@@ -245,7 +245,7 @@
 
     /* Escena 3D (si el navegador tiene WebGL); el plano SVG queda como respaldo */
     const stage = h('div.city-3d');
-    const tip = h('div.city-tip', {role: 'tooltip'});
+    const tip = h('div.city-tip', {'aria-hidden': 'true'});
     const pr = printer();
     let night = isDark(), auto = false, api = null, manual = false;
     const bNight = h('button.tac', {type: 'button', 'aria-pressed': String(night)}, icon(night ? 'moon' : 'sun'), h('span', night ? 'Noche' : 'Día'));

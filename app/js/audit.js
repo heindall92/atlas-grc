@@ -18,11 +18,39 @@
 
   /* ── Estado ── */
   const blank = () => ({v: 1, mode: 'learn', cases: {}});
-  let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* modo privado */ } };
+  let S, BASE, raw = null;
+  /* Igual que en store.js: si otra pestaña ha guardado algo, se funden los cambios en vez de pisarlos */
+  const save = () => {
+    try {
+      const disk = localStorage.getItem(KEY);
+      if (disk && disk !== raw) { try { S = clean(Store.merge(BASE, S, clean(JSON.parse(disk)))); } catch (e) { /* disco dañado: manda la memoria */ } }
+      const txt = JSON.stringify(S); localStorage.setItem(KEY, txt); raw = txt; BASE = JSON.parse(txt);
+    } catch (e) { /* modo privado: Store ya avisa */ }
+  };
   const fresh = () => ({plan: {obj: '', sys: [], crit: [], tech: []}, sample: [], why: '', req: [], marks: {}, asked: [], tests: {}, finds: [], summary: '', concl: '', result: null});
   const cs = (id) => S.cases[id] || (S.cases[id] = Object.assign(fresh(), {attempts: []}));
+  /* Del disco o de un fichero solo pasa lo conocido; el resultado se recalcula, nunca se cree */
+  function clean(d) {
+    const out = blank(); if (!d || typeof d !== 'object') return out;
+    out.mode = d.mode === 'pro' ? 'pro' : 'learn';
+    const arr = (v) => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 50) : [];
+    const str = (v) => typeof v === 'string' ? v.slice(0, 4000) : '';
+    const day = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : Store.day();
+    Object.keys(d.cases || {}).forEach(id => {
+      const C = Object.prototype.hasOwnProperty.call(AUD().cases, id) && AUD().cases[id], src = d.cases[id]; if (!C || !src || typeof src !== 'object') return;
+      const c = Object.assign(fresh(), {attempts: []}), p = src.plan || {};
+      c.plan = {obj: str(p.obj), sys: arr(p.sys), crit: arr(p.crit), tech: arr(p.tech)};
+      c.sample = arr(src.sample); c.why = str(src.why); c.req = arr(src.req); c.asked = arr(src.asked);
+      c.summary = str(src.summary); c.concl = str(src.concl);
+      C.evidence.forEach(e => { const m = str((src.marks || {})[e.id]); if (['ok', 'insuf', 'contra', 'irr'].includes(m)) c.marks[e.id] = m; });
+      C.tests.forEach(t => { const v = (src.tests || {})[t.id]; if (v) c.tests[t.id] = {s: str(v.s) || 'pend', note: str(v.note)}; });
+      c.finds = (Array.isArray(src.finds) ? src.finds : []).slice(0, 30).filter(f => f && typeof f === 'object').map(f => ({type: str(f.type), subj: str(f.subj), crit: str(f.crit), ev: arr(f.ev), cond: str(f.cond), corr: str(f.corr), ca: str(f.ca)}));
+      c.attempts = (Array.isArray(src.attempts) ? src.attempts : []).slice(-20).filter(a => a && typeof a === 'object').map(a => ({date: day(a.date), total: Math.min(100, Math.max(0, Math.round(+a.total) || 0))}));
+      if (src.result && typeof src.result === 'object') { c.result = grade(C, c); c.result.date = day(src.result.date); }
+      out.cases[id] = c;
+    });
+    return out;
+  }
   const toggle = (arr, v) => { const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); };
 
   /* ── Piezas de interfaz ── */
@@ -191,7 +219,7 @@
   /* ═════════ Centro de misiones ═════════ */
   function center() {
     const A = AUD();
-    const modeSeg = h('div.seg', {role: 'group', 'aria-label': 'Modo'}, [['learn', 'Aprendiz', 'Con pistas'], ['pro', 'Auditor', 'Sin pistas']].map(([v, t, s]) =>
+    const modeSeg = h('div.seg', {role: 'group', 'aria-label': 'Modo', 'data-liquid': 'au-mode'}, [['learn', 'Aprendiz', 'Con pistas'], ['pro', 'Auditor', 'Sin pistas']].map(([v, t, s]) =>
       h('button', {type: 'button', 'aria-pressed': String(S.mode === v), title: s, onclick: () => { S.mode = v; save(); refresh(); }}, t)));
     const card = (C) => {
       const st = S.cases[C.id], state = !st ? 'Sin empezar' : st.result ? 'Entregado' : 'En curso';
@@ -213,9 +241,9 @@
         h('ol.au-road', ROAD.map(([w, t, d, href, cta]) => h('li', h('span.au-w', w), h('div', h('b', t), h('p', d), href ? h('a.link', {href}, cta, ' →') : h('small', cta)))))),
       sec('Auditar no es lo mismo que implantar',
         h('div.au-roles', ROLES.map(([t, d]) => h('div', h('b', t), h('p', d))))),
+      sec('Tu progreso del simulador', Pin.dropZone({id: 'au-file', title: 'Importar progreso', detail: 'Suelta aquí el JSON exportado o pulsa para elegirlo', onFile: importAll})),
       h('div.au-foot', h('button.btn.sm', {type: 'button', onclick: exportAll}, icon('download'), 'Exportar mi progreso (JSON)'),
-        h('label.btn.sm', icon('upload'), 'Importar', h('input', {type: 'file', accept: 'application/json', hidden: true, onchange: (e) => importAll(e.target.files[0])})),
-        h('button.btn.sm.ghost', {type: 'button', onclick: () => UI.ask({title: tr('¿Borrar todo el progreso del simulador?'), text: tr('Se borrarán tus intentos, notas y hallazgos de los cinco casos. El resto de Atlas no cambia.'), ok: tr('Borrar todo'), cancel: tr('Cancelar'), danger: true}).then(ok => { if (!ok) return; S = blank(); save(); toast(tr('Progreso del simulador borrado')); refresh(); })}, icon('trash-2'), 'Borrar todo')));
+        h('button.btn.sm.ghost', {type: 'button', onclick: () => UI.ask({title: '¿Borrar todo el progreso del simulador?', text: 'Se borrarán tus intentos, notas y hallazgos de los cinco casos. El resto de Atlas no cambia.', ok: 'Borrar todo', danger: true}).then(ok => { if (!ok) return; S = blank(); save(); toast(tr('Progreso del simulador borrado')); refresh(); })}, icon('trash-2'), 'Borrar todo')));
   }
   const ROAD = [
     ['1–2', 'Fundamentos', 'Qué es un SGSI, las cláusulas 4 a 10 y qué hace un auditor interno.', '#/ruta', 'Bloques 0 y 1'],
@@ -233,30 +261,12 @@
   ];
   function exportAll() { dl('atlas-auditoria-progreso.json', JSON.stringify(S, null, 2), 'application/json'); }
   function importAll(file) {
-    if (!file) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const d = JSON.parse(r.result);
-        if (!d || d.v !== 1 || typeof d.cases !== 'object') throw new Error('formato');
-        const out = blank(); out.mode = d.mode === 'pro' ? 'pro' : 'learn';
-        Object.keys(d.cases).forEach(id => {
-          if (!AUD().cases[id]) return;
-          const src = d.cases[id], c = Object.assign(fresh(), {attempts: []});
-          const arr = (v) => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 50) : [];
-          const str = (v) => typeof v === 'string' ? v.slice(0, 4000) : '';
-          c.plan = {obj: str(src.plan && src.plan.obj), sys: arr(src.plan && src.plan.sys), crit: arr(src.plan && src.plan.crit), tech: arr(src.plan && src.plan.tech)};
-          c.sample = arr(src.sample); c.why = str(src.why); c.req = arr(src.req); c.asked = arr(src.asked);
-          c.summary = str(src.summary); c.concl = str(src.concl);
-          Object.entries(src.tests || {}).forEach(([k, v]) => { c.tests[k] = {s: str(v && v.s), note: str(v && v.note)}; });
-          c.finds = (Array.isArray(src.finds) ? src.finds : []).slice(0, 30).map(f => ({type: str(f.type), subj: str(f.subj), crit: str(f.crit), ev: arr(f.ev), cond: str(f.cond), corr: str(f.corr), ca: str(f.ca)}));
-          c.attempts = (Array.isArray(src.attempts) ? src.attempts : []).slice(-20).map(a => ({date: str(a.date), total: +a.total || 0}));
-          out.cases[id] = c;
-        });
-        S = out; save(); toast(tr('Progreso importado')); refresh();
-      } catch (e) { toast(tr('Ese fichero no es un progreso válido del simulador')); }
-    };
-    r.readAsText(file);
+    file.text().then(t => {
+      const d = JSON.parse(t), src = d && d.app === 'atlas-grc' ? d.audit : d;   // también vale una copia completa de Atlas
+      if (!src || src.v !== 1 || typeof src.cases !== 'object') throw new Error('formato');
+      const next = clean(src), n = Object.keys(next.cases).length;
+      return UI.ask({title: '¿Importar este progreso?', text: (n === 1 ? 'Trae 1 caso.' : `Trae ${n} casos.`) + ' Sustituye tu progreso actual del simulador; el resto de Atlas no cambia.', ok: 'Importar'}).then(ok => { if (!ok) return; S = next; save(); toast('Progreso importado'); refresh(); });
+    }).catch(() => toast('Ese fichero no es un progreso válido del simulador', {icon: 'x', kind: 'bad'}));
   }
 
   /* ═════════ Espacio de trabajo de un caso ═════════ */
@@ -267,7 +277,7 @@
     step = STEPS.some(s => s[0] === step) || step === 'resultado' ? step : 'encargo';
     const idx = STEPS.findIndex(s => s[0] === step);
     const body = h('div.au-body');
-    const set = (fn, re = true) => { if (locked) return; fn(st); save(); if (re) refreshBody(); };
+    const set = (fn, re = true) => { if (locked) return; fn(cs(id)); save(); if (re) refreshBody(); };
     const refreshBody = () => { const y = scrollY; const v = caseView(id, step); document.querySelector('.au')?.replaceWith(v); scrollTo(0, y); };
     const nav = h('nav.au-steps', {'aria-label': 'Pasos de la auditoría'}, STEPS.map(([k, t, ic], i) =>
       h('a', {href: '#/auditoria/' + id + '/' + k, 'aria-current': k === step ? 'step' : null}, h('span', String(i + 1)), icon(ic), h('em', t))),
@@ -362,7 +372,7 @@
                 !ok && step !== 'informe' ? h('a.link', {href: '#/auditoria/' + id + '/' + step}, STEPS.find(x => x[0] === step)[1], ' →') : null)))),
             h('p.au-p', ready ? 'Al entregar verás tu puntuación por competencias y la solución del caso.' : 'Completa lo que falta; cada enlace te lleva al paso correspondiente.'),
             h('button.btn.primary.lg.press', {type: 'button', disabled: !ready, onclick: () => {
-              const r = grade(C, st); st.result = r; st.attempts = (st.attempts || []).concat({date: r.date, total: r.total}); save();
+              const now = cs(id), r = grade(C, now); now.result = r; now.attempts = (now.attempts || []).concat({date: r.date, total: r.total}); save();
               location.hash = '#/auditoria/' + id + '/resultado';
             }}, icon('send'), 'Entregar y evaluar')];
         })()),
@@ -469,7 +479,7 @@
       sec('Informe modelo', h('p.au-p', C.model.summary), table({head: ['Tipo', 'Acción'], rows: C.model.actions})),
       sec('Intentos', h('div.au-att', (st.attempts || []).map((a, i) => h('span.tag', '#' + (i + 1) + ' · ' + a.date + ' · ' + a.total + '/100')))),
       h('div.au-btns',
-        h('button.btn.primary', {type: 'button', onclick: () => { const att = st.attempts; S.cases[id] = Object.assign(fresh(), {attempts: att}); save(); location.hash = '#/auditoria/' + id + '/encargo'; toast(tr('Caso reiniciado: el resto de tu progreso sigue igual')); }}, icon('rotate-ccw'), 'Empezar de nuevo'),
+        h('button.btn.primary', {type: 'button', onclick: () => { const att = cs(id).attempts; S.cases[id] = Object.assign(fresh(), {attempts: att}); save(); location.hash = '#/auditoria/' + id + '/encargo'; toast(tr('Caso reiniciado: el resto de tu progreso sigue igual')); }}, icon('rotate-ccw'), 'Empezar de nuevo'),
         h('button.btn', {type: 'button', onclick: () => dl('informe-auditoria-' + C.id + '.md', report(C, st), 'text/markdown')}, icon('file-down'), 'Descargar mi informe')));
   }
 
@@ -574,9 +584,21 @@
 
   function refresh() { if (location.hash.startsWith('#/auditoria')) window.dispatchEvent(new HashChangeEvent('hashchange')); }
 
+  try { raw = localStorage.getItem(KEY); S = clean(JSON.parse(raw || '{}')); } catch (e) { S = blank(); }
+  BASE = JSON.parse(JSON.stringify(S));
+  addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    let d; try { d = clean(JSON.parse(e.newValue || '{}')); } catch (x) { return; }
+    S = clean(Store.merge(BASE, S, d)); raw = e.newValue; BASE = JSON.parse(JSON.stringify(d));
+    if (!UI.modalOpen() && !(document.activeElement && document.activeElement.matches('textarea'))) refresh();
+  });
+
   window.Audit = {
     view(id, step) { return id ? caseView(id, step) : center(); },
     promo,
-    state: () => S, grade, expected, report
+    state: () => S, grade, expected, report,
+    restore(d) { S = clean(d); save(); },
+    clear() { S = blank(); save(); },
+    done: (id) => !!(S.cases[id] && (S.cases[id].result || (S.cases[id].attempts || []).length))
   };
 })();
